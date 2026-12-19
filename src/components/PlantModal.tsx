@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import type { Plant, ManagementType } from '../types/plant';
+import type { Plant, PlantCategory, ManagementType } from '../types/plant';
 import {
   generateNextId,
   saveFormDraft,
@@ -33,6 +33,7 @@ interface PlantModalProps {
   editingPlant: Plant | null;
   allPlants: Plant[];
   defaultManagementType?: ManagementType;
+  defaultCategory?: PlantCategory;
   isDuplicate?: boolean;
 }
 
@@ -54,6 +55,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
   editingPlant,
   allPlants,
   defaultManagementType = 'normal',
+  defaultCategory = 'all',
   isDuplicate = false,
 }) => {
   const [managementType, setManagementType] = useState<ManagementType>(defaultManagementType);
@@ -171,14 +173,35 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       const today = new Date().toISOString().split('T')[0];
       const thisMonth = today.slice(0, 7);
       const isSeedlingMode = defaultManagementType === 'seedling';
-      const autoId = generateNextId(isSeedlingMode ? 'SDL' : 'AGV', allPlants);
+      const initialCategory: Plant['category'] =
+        defaultCategory && defaultCategory !== 'all'
+          ? defaultCategory
+          : isSeedlingMode
+          ? 'caudex'
+          : 'agave';
+      const initialPrefix = isSeedlingMode
+        ? initialCategory === 'other'
+          ? 'SUC'
+          : 'SDL'
+        : initialCategory === 'caudex'
+        ? 'CDX'
+        : initialCategory === 'shrub'
+        ? 'SHR'
+        : initialCategory === 'cactus'
+        ? 'COP'
+        : initialCategory === 'euphorbia'
+        ? 'EUP'
+        : initialCategory === 'other'
+        ? 'SUC'
+        : 'AGV';
+      const autoId = generateNextId(initialPrefix, allPlants);
       setManagementType(defaultManagementType);
       setId(autoId);
       setName('');
       setJapaneseName('');
       setIsNameManuallyEdited(false);
       setSuggestedMaster(null);
-      setCategory(isSeedlingMode ? 'caudex' : 'agave');
+      setCategory(initialCategory);
       setLineageOrNursery('');
       setAcquisitionDate(thisMonth);
       setLastWateredDate(today);
@@ -195,7 +218,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       setManualSavedNotice(null);
       setError(null);
     }
-  }, [editingPlant, isOpen, allPlants, draftKey, defaultManagementType]);
+  }, [editingPlant, isOpen, allPlants, draftKey, defaultManagementType, defaultCategory]);
 
   // 手動「保存」・下書き保存ハンドラー
   const handleSaveDraft = useCallback(
@@ -397,12 +420,23 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       }
 
       // 新規登録時、カテゴリと自動採番IDも植物の種類に合わせて自動同期
-      if (!editingPlant && match.category && match.category !== 'other') {
-        setCategory(match.category);
-        if (managementType !== 'seedling' && /^(AGV|CDX|PAC|COP|EUP)-\d+$/i.test(id) && match.prefix) {
-          const currentPrefix = id.split('-')[0].toUpperCase();
-          if (currentPrefix !== match.prefix) {
-            handleAutoId(match.prefix, match.category);
+      if (!editingPlant && match.category) {
+        if (managementType === 'seedling') {
+          setCategory(match.category);
+          if (/^(SDL|SUC)-\d+$/i.test(id)) {
+            const targetPrefix = match.category === 'other' ? 'SUC' : 'SDL';
+            const currentPrefix = id.split('-')[0].toUpperCase();
+            if (currentPrefix !== targetPrefix) {
+              handleAutoId(targetPrefix, match.category);
+            }
+          }
+        } else if (match.category !== 'other') {
+          setCategory(match.category);
+          if (/^(AGV|CDX|PAC|COP|EUP|SUC)-\d+$/i.test(id) && match.prefix) {
+            const currentPrefix = id.split('-')[0].toUpperCase();
+            if (currentPrefix !== match.prefix) {
+              handleAutoId(match.prefix, match.category);
+            }
           }
         }
       }
@@ -427,12 +461,23 @@ export const PlantModal: React.FC<PlantModalProps> = ({
     const formatted = formatScientificName(targetMatch.scientificName);
     setName(formatted);
     setIsNameManuallyEdited(false);
-    if (!editingPlant && targetMatch.category && targetMatch.category !== 'other') {
-      setCategory(targetMatch.category);
-      if (managementType !== 'seedling' && /^(AGV|CDX|PAC|COP|EUP)-\d+$/i.test(id) && targetMatch.prefix) {
-        const currentPrefix = id.split('-')[0].toUpperCase();
-        if (currentPrefix !== targetMatch.prefix) {
-          handleAutoId(targetMatch.prefix, targetMatch.category);
+    if (!editingPlant && targetMatch.category) {
+      if (managementType === 'seedling') {
+        setCategory(targetMatch.category);
+        if (/^(SDL|SUC)-\d+$/i.test(id)) {
+          const targetPrefix = targetMatch.category === 'other' ? 'SUC' : 'SDL';
+          const currentPrefix = id.split('-')[0].toUpperCase();
+          if (currentPrefix !== targetPrefix) {
+            handleAutoId(targetPrefix, targetMatch.category);
+          }
+        }
+      } else if (targetMatch.category !== 'other') {
+        setCategory(targetMatch.category);
+        if (/^(AGV|CDX|PAC|COP|EUP|SUC)-\d+$/i.test(id) && targetMatch.prefix) {
+          const currentPrefix = id.split('-')[0].toUpperCase();
+          if (currentPrefix !== targetMatch.prefix) {
+            handleAutoId(targetMatch.prefix, targetMatch.category);
+          }
         }
       }
     }
@@ -441,7 +486,8 @@ export const PlantModal: React.FC<PlantModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const isSeedlingMode = managementType === 'seedling';
-    const trimmedId = id.trim() || (isSeedlingMode ? generateNextId('SDL', allPlants) : '');
+    const fallbackSeedlingPrefix = category === 'other' ? 'SUC' : 'SDL';
+    const trimmedId = id.trim() || (isSeedlingMode ? generateNextId(fallbackSeedlingPrefix, allPlants) : '');
     const trimmedName = formatScientificName(name.trim());
     const trimmedJapaneseName = japaneseName.trim();
 
@@ -647,8 +693,8 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                 type="button"
                 onClick={() => {
                   setManagementType('seedling');
-                  if (!editingPlant && !id.startsWith('SDL')) {
-                    handleAutoId('SDL', category);
+                  if (!editingPlant && !id.startsWith('SDL') && !id.startsWith('SUC')) {
+                    handleAutoId(category === 'other' ? 'SUC' : 'SDL', category);
                   }
                   if (acquisitionDate && acquisitionDate.length > 7) {
                     setAcquisitionDate(acquisitionDate.slice(0, 7));

@@ -374,7 +374,7 @@ export const App: React.FC = () => {
           if (activeCategory === 'euphorbia' && !(plant.id.startsWith('EUP') || plant.name.toLowerCase().includes('euphorbia') || plant.name.includes('ユーフォルビア') || plant.name.includes('オベサ') || plant.name.includes('ホリダ') || plant.name.includes('ギラウミニアナ') || plant.name.includes('バリダ') || plant.name.includes('クラビゲラ'))) {
             return false;
           }
-          if (activeCategory === 'other' && plant.category !== 'other') {
+          if (activeCategory === 'other' && plant.category !== 'other' && !plant.id.startsWith('SUC')) {
             return false;
           }
         }
@@ -815,6 +815,7 @@ export const App: React.FC = () => {
         editingPlant={editingPlant}
         allPlants={plants}
         defaultManagementType={managementType}
+        defaultCategory={activeCategory}
         isDuplicate={isDuplicate}
       />
 

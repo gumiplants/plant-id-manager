@@ -200,7 +200,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
     const rows = plants.map((plant) => {
       const typeLabel = plant.managementType === 'seedling' ? '実生苗' : '通常株';
-      const catLabel = categoryLabels[plant.category] || plant.category || '';
+      const catLabel =
+        plant.managementType === 'seedling' && plant.category === 'other'
+          ? '多肉植物'
+          : categoryLabels[plant.category] || plant.category || '';
       const germRate =
         plant.seedCount && plant.germinationCount !== undefined && plant.seedCount > 0
           ? `${Math.round((plant.germinationCount / plant.seedCount) * 100)}%`

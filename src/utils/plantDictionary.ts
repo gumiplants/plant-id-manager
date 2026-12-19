@@ -3236,11 +3236,15 @@ function getPrefixByCategory(category?: PlantNameMaster['category'], scientificN
   if (category === 'shrub') return 'CDX';
   if (category === 'cactus') return 'COP';
   if (category === 'euphorbia') return 'EUP';
+  if (category === 'other') return 'SUC';
   if (/^Pachypodium|Operculicarya|Adenia|Dorstenia|Tylecodon|Othonna|Pelargonium|Ceraria|Dioscorea|Fockea|Adenium/i.test(scientificName)) {
     return 'CDX';
   }
   if (/^Euphorbia|Monadenium/i.test(scientificName)) return 'EUP';
   if (/^Copiapoa|Astrophytum|Gymnocalycium|Lophophora|Ariocarpus|Mammillaria|Echinocactus|Ferocactus/i.test(scientificName)) return 'COP';
+  if (/^Haworthia|Aloe|Echeveria|Lithops|Conophytum|Crassula|Sedum|Dudleya|Gasteria|Kalanchoe|Aeonium|Sempervivum|Pachyphytum|Graptopetalum/i.test(scientificName)) {
+    return 'SUC';
+  }
   return 'AGV';
 }
 
