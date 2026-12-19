@@ -430,7 +430,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
               handleAutoId(targetPrefix, match.category);
             }
           }
-        } else if (match.category !== 'other') {
+        } else {
           setCategory(match.category);
           if (/^(AGV|CDX|PAC|COP|EUP|SUC)-\d+$/i.test(id) && match.prefix) {
             const currentPrefix = id.split('-')[0].toUpperCase();
@@ -471,7 +471,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
             handleAutoId(targetPrefix, targetMatch.category);
           }
         }
-      } else if (targetMatch.category !== 'other') {
+      } else {
         setCategory(targetMatch.category);
         if (/^(AGV|CDX|PAC|COP|EUP|SUC)-\d+$/i.test(id) && targetMatch.prefix) {
           const currentPrefix = id.split('-')[0].toUpperCase();
@@ -985,7 +985,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
               <label className="text-xs font-semibold text-gray-300">
                 管理ID <span className="text-amber-400">*</span>
               </label>
-              <div className="flex items-center gap-1.5 text-xs text-gray-400">
+              <div className="flex items-center gap-1.5 text-xs text-gray-400 flex-wrap justify-end">
                 <span className="text-[11px]">自動採番:</span>
                 <button
                   type="button"
@@ -1015,13 +1015,20 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                 >
                   EUP (ユーフォ)
                 </button>
+                <button
+                  type="button"
+                  onClick={() => handleAutoId('SUC', 'other')}
+                  className="px-2 py-0.5 rounded bg-[#2b2c33] hover:bg-[#353740] hover:text-amber-400 border border-[#3b3d47] text-[11px] transition-colors cursor-pointer"
+                >
+                  SUC (多肉)
+                </button>
               </div>
             </div>
             <input
               type="text"
               value={id}
               onChange={(e) => setId(e.target.value)}
-              placeholder="例: AGV-001, CDX-002, EUP-001"
+              placeholder="例: AGV-001, CDX-002, EUP-001, SUC-001"
               className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-amber-400 font-mono"
               required
             />
@@ -1039,12 +1046,18 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                 { id: 'shrub', label: '灌木植物' },
                 { id: 'cactus', label: 'サボテン' },
                 { id: 'euphorbia', label: 'ユーフォルビア' },
-                { id: 'other', label: 'その他' },
+                { id: 'other', label: '多肉植物' },
               ].map((c) => (
                 <button
                   key={c.id}
                   type="button"
-                  onClick={() => setCategory(c.id as any)}
+                  onClick={() => {
+                    if (!editingPlant && c.id === 'other' && /^(AGV|CDX|PAC|COP|EUP|SHR)-\d+$/i.test(id)) {
+                      handleAutoId('SUC', 'other');
+                    } else {
+                      setCategory(c.id as any);
+                    }
+                  }}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
                     category === c.id
                       ? 'bg-[#2b2c34] text-[#fbbf24] border-[#fbbf24]/60'

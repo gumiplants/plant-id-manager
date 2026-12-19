@@ -63,13 +63,13 @@ export const StatsSummary: React.FC<StatsSummaryProps> = ({ plants }) => {
         </div>
       </div>
 
-      {/* サボテン / その他 */}
+      {/* サボテン / 多肉植物 */}
       <div className="bg-gray-800/80 border border-gray-700/80 rounded-xl p-4 flex items-center gap-3 shadow-md">
         <div className="p-2.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
           <Calendar className="w-5 h-5" />
         </div>
         <div>
-          <p className="text-xs text-gray-400 font-medium">サボテン・他</p>
+          <p className="text-xs text-gray-400 font-medium">サボテン・多肉</p>
           <p className="text-xl font-bold text-gray-100">
             {cactusCount + Math.max(0, othersCount)}{' '}
             <span className="text-xs font-normal text-gray-400">株</span>

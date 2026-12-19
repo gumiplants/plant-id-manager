@@ -148,7 +148,7 @@ export const NanoHeader: React.FC<NanoHeaderProps> = ({
     },
     {
       id: 'other',
-      label: managementType === 'seedling' ? '多肉植物' : 'その他',
+      label: '多肉植物',
       dotColor: 'bg-purple-400',
       activeClassDark: 'bg-purple-400 text-slate-950 border-purple-300 font-bold shadow-md shadow-purple-950/50',
       activeClassLight: 'bg-purple-600 text-white border-purple-700 font-bold shadow-sm',
