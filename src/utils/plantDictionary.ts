@@ -14,7 +14,7 @@ export const PLANT_DICTIONARY: PlantNameMaster[] = [
   // --- パキポディウム (Pachypodium) ---
   {
     keywords: ['パキポディウムホロンベンセ', 'パキポディウム・ホロンベンセ', 'ホロンベンセ'],
-    scientificName: 'Pachypodium "horombense"',
+    scientificName: 'Pachypodium horombense',
     category: 'caudex',
     prefix: 'CDX',
   },
@@ -2315,7 +2315,7 @@ const GENUS_ENTRIES: GenusEntry[] = [...RAW_GENUS_ENTRIES].sort((a, b) => b.kana
 // ============================================================================
 const SPECIES_TOKEN_MAP: Record<string, string> = {
   // パキポディウム・塊根・多肉で頻出する種小名
-  ホロンベンセ: '"horombense"',
+  ホロンベンセ: 'horombense',
   グラキリス: 'gracilius',
   ブレビカウレ: 'brevicaule',
   レウコキサンツム: 'var. leucoxanthum',
@@ -3220,12 +3220,11 @@ export function normalizePlantQuery(str: string): string {
 }
 
 /**
- * 学名・品種名の表記整形（ユーザー指定ルール: horombense には必ず "" を付与する）
+ * 学名・品種名の表記整形（すべての品種でダブルクォーテーション "" を自動除去）
  */
 export function formatScientificName(name: string): string {
   if (!name) return '';
-  // horombense の前後にクォートがあってもなくても、必ず "horombense" に統一
-  return name.replace(/["'“”]*\bhorombense\b["'“”]*/gi, '"horombense"');
+  return name.replace(/["“”″＂]/g, '').replace(/\s{2,}/g, ' ').trim();
 }
 
 /**

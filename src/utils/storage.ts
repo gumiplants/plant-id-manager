@@ -203,13 +203,19 @@ export const loadPlantsFromStorage = (): Plant[] => {
     }
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
-      // 既存データの managementType が未指定なら normal に補完、もし実生が0件なら INITIAL_PLANTS の実生データをマージ
+      // 既存データの managementType が未指定なら normal に補完、また全品種の品種名から "" を自動除去
       let hasSeedlings = false;
+      let hasCleanedQuotes = false;
       const normalized = parsed.map((p: any) => {
         const type = p.managementType === 'seedling' || p.id.startsWith('SDL') ? 'seedling' : 'normal';
         if (type === 'seedling') hasSeedlings = true;
+        const cleanedName = typeof p.name === 'string'
+          ? p.name.replace(/["“”″＂]/g, '').replace(/\s{2,}/g, ' ').trim()
+          : p.name;
+        if (cleanedName !== p.name) hasCleanedQuotes = true;
         return {
           ...p,
+          name: cleanedName,
           managementType: type,
         };
       });
@@ -220,6 +226,10 @@ export const loadPlantsFromStorage = (): Plant[] => {
         const merged = [...normalized, ...seedlingSamples];
         localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
         return merged;
+      }
+
+      if (hasCleanedQuotes) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
       }
 
       return normalized;

@@ -161,20 +161,14 @@ export const PlantModal: React.FC<PlantModalProps> = ({
 
     if (existingDraft) {
       const draftType = existingDraft.managementType || defaultManagementType;
-      const isSeedlingDraft = draftType === 'seedling';
       setManagementType(draftType);
       setId(existingDraft.id || '');
-      setName(existingDraft.name || '');
+      setName(formatScientificName(existingDraft.name || ''));
       setJapaneseName(existingDraft.japaneseName || '');
       setCategory(existingDraft.category || 'agave');
       setLineageOrNursery(existingDraft.lineageOrNursery || '');
-      setAcquisitionDate(
-        isSeedlingDraft
-          ? existingDraft.sowingDate || existingDraft.acquisitionDate || ''
-          : existingDraft.acquisitionDate
-          ? existingDraft.acquisitionDate.slice(0, 7)
-          : ''
-      );
+      const draftDate = existingDraft.sowingDate || existingDraft.acquisitionDate || '';
+      setAcquisitionDate(draftDate ? draftDate.slice(0, 7) : '');
       setLastWateredDate(existingDraft.lastWateredDate || '');
       setLastRepottedDate(existingDraft.lastRepottedDate ? existingDraft.lastRepottedDate.slice(0, 7) : '');
       setRepottingHistory(
@@ -196,20 +190,14 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       setDraftSavedAt(existingDraft.savedAt);
       setError(null);
     } else if (editingPlant) {
-      const isSeedlingEdit = editingPlant.managementType === 'seedling';
       setManagementType(editingPlant.managementType || 'normal');
       setId(editingPlant.id);
-      setName(editingPlant.name);
+      setName(formatScientificName(editingPlant.name));
       setJapaneseName(editingPlant.japaneseName || '');
       setCategory(editingPlant.category || 'agave');
       setLineageOrNursery(editingPlant.lineageOrNursery || '');
-      setAcquisitionDate(
-        isSeedlingEdit
-          ? editingPlant.sowingDate || editingPlant.acquisitionDate || ''
-          : editingPlant.acquisitionDate
-          ? editingPlant.acquisitionDate.slice(0, 7)
-          : ''
-      );
+      const editDate = editingPlant.sowingDate || editingPlant.acquisitionDate || '';
+      setAcquisitionDate(editDate ? editDate.slice(0, 7) : '');
       setLastWateredDate(editingPlant.lastWateredDate || '');
       setLastRepottedDate(editingPlant.lastRepottedDate ? editingPlant.lastRepottedDate.slice(0, 7) : '');
       setRepottingHistory(
@@ -243,7 +231,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       setSuggestedMaster(null);
       setCategory(isSeedlingMode ? 'caudex' : 'agave');
       setLineageOrNursery('');
-      setAcquisitionDate(isSeedlingMode ? today : thisMonth);
+      setAcquisitionDate(thisMonth);
       setLastWateredDate(today);
       setLastRepottedDate(isSeedlingMode ? '' : thisMonth);
       setRepottingHistory(isSeedlingMode ? [] : [thisMonth]);
@@ -389,21 +377,15 @@ export const PlantModal: React.FC<PlantModalProps> = ({
     }, 2500);
 
     if (editingPlant) {
-      const isSeedlingEdit = editingPlant.managementType === 'seedling';
       setId(editingPlant.id);
-      setName(editingPlant.name);
+      setName(formatScientificName(editingPlant.name));
       setJapaneseName(editingPlant.japaneseName || '');
       setIsNameManuallyEdited(false);
       setSuggestedMaster(null);
       setCategory(editingPlant.category || 'agave');
       setLineageOrNursery(editingPlant.lineageOrNursery || '');
-      setAcquisitionDate(
-        isSeedlingEdit
-          ? editingPlant.sowingDate || editingPlant.acquisitionDate || ''
-          : editingPlant.acquisitionDate
-          ? editingPlant.acquisitionDate.slice(0, 7)
-          : ''
-      );
+      const editDate = editingPlant.sowingDate || editingPlant.acquisitionDate || '';
+      setAcquisitionDate(editDate ? editDate.slice(0, 7) : '');
       setLastWateredDate(editingPlant.lastWateredDate || '');
       setLastRepottedDate(editingPlant.lastRepottedDate ? editingPlant.lastRepottedDate.slice(0, 7) : '');
       setRepottingHistory(
@@ -428,7 +410,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       setSuggestedMaster(null);
       setCategory(isSeedlingMode ? 'caudex' : 'agave');
       setLineageOrNursery('');
-      setAcquisitionDate(isSeedlingMode ? today : thisMonth);
+      setAcquisitionDate(thisMonth);
       setLastWateredDate(today);
       setLastRepottedDate(isSeedlingMode ? '' : thisMonth);
       setRepottingHistory(isSeedlingMode ? [] : [thisMonth]);
@@ -484,14 +466,15 @@ export const PlantModal: React.FC<PlantModalProps> = ({
     }
   };
 
-  // 学名・品種名の手動編集ハンドラー
+  // 学名・品種名の手動編集ハンドラー（"" は自動除去）
   const handleScientificNameChange = (val: string) => {
-    setName(val);
+    const cleaned = val.replace(/["“”″＂]/g, '');
+    setName(cleaned);
     // 学名欄が空にされた場合は再度和名からの自動入力を有効化
-    setIsNameManuallyEdited(val.trim().length > 0);
+    setIsNameManuallyEdited(cleaned.trim().length > 0);
   };
 
-  // 学名入力欄のフォーカスアウト時（horombense等に必ず""を自動付与）
+  // 学名入力欄のフォーカスアウト時（"" を確実に除去・空白整形）
   const handleScientificNameBlur = () => {
     setName((prev) => formatScientificName(prev));
   };
@@ -730,8 +713,8 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                   if (!editingPlant && !id.startsWith('SDL')) {
                     handleAutoId('SDL', category);
                   }
-                  if (!acquisitionDate || acquisitionDate.length === 7) {
-                    setAcquisitionDate(new Date().toISOString().split('T')[0]);
+                  if (acquisitionDate && acquisitionDate.length > 7) {
+                    setAcquisitionDate(acquisitionDate.slice(0, 7));
                   }
                 }}
                 className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer border ${
@@ -786,7 +769,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                       value={name}
                       onChange={(e) => handleScientificNameChange(e.target.value)}
                       onBlur={handleScientificNameBlur}
-                      placeholder='例: Pachypodium "horombense"'
+                      placeholder="例: Pachypodium horombense"
                       className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#4ade80]"
                     />
                   </div>
@@ -863,24 +846,24 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                 </div>
               </div>
 
-              {/* 4. 播種日 ＆ 6. 水やり日 */}
+              {/* 4. 播種日 (年/月) ＆ 6. 水やり日 */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="block text-xs font-semibold text-gray-300">
-                      播種日
+                      播種日（年/月）
                     </label>
                     <button
                       type="button"
-                      onClick={() => setAcquisitionDate(new Date().toISOString().split('T')[0])}
+                      onClick={() => setAcquisitionDate(new Date().toISOString().slice(0, 7))}
                       className="text-[10px] text-[#4ade80] hover:underline cursor-pointer"
                     >
-                      今日にする
+                      今月にする
                     </button>
                   </div>
                   <input
-                    type="date"
-                    value={acquisitionDate.length === 10 ? acquisitionDate : ''}
+                    type="month"
+                    value={acquisitionDate ? acquisitionDate.slice(0, 7) : ''}
                     onChange={(e) => setAcquisitionDate(e.target.value)}
                     className="w-full px-3 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 focus:outline-none focus:border-[#4ade80]"
                   />
@@ -1128,7 +1111,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                   value={name}
                   onChange={(e) => handleScientificNameChange(e.target.value)}
                   onBlur={handleScientificNameBlur}
-                  placeholder='例: Pachypodium "horombense"'
+                  placeholder="例: Pachypodium horombense"
                   className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-amber-400"
                 />
               </div>

@@ -26,13 +26,8 @@ export const PlantDetailModal: React.FC<PlantDetailModalProps> = ({
 
   const isSeedling = plant.managementType === 'seedling';
   const sowingDateStr = plant.sowingDate || plant.acquisitionDate || '';
-  const formattedSowingDate = sowingDateStr
-    ? sowingDateStr.length === 10
-      ? sowingDateStr.replace(/-/g, '/')
-      : formatYearMonth(sowingDateStr)
-    : '未記録';
-  const daysSinceSowing = isSeedling && sowingDateStr.length === 10 ? getDaysSince(sowingDateStr) : null;
-  const monthsSinceAcquired = plant.acquisitionDate ? getMonthsSince(plant.acquisitionDate) : null;
+  const formattedSowingDate = formatYearMonth(sowingDateStr);
+  const monthsSinceAcquired = sowingDateStr ? getMonthsSince(sowingDateStr) : null;
   const daysSinceWatered = getDaysSince(plant.lastWateredDate);
   const hasWateredToday = daysSinceWatered === 0 && !!plant.lastWateredDate;
 
@@ -169,7 +164,7 @@ export const PlantDetailModal: React.FC<PlantDetailModalProps> = ({
             /* 実生苗：シンプルステータス表示（播種日・播種からの経過・水やり日） */
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-[#17181c] border border-[#2c2d36] rounded-xl text-xs">
               <div>
-                <span className="text-[#787a87] block mb-1">播種日</span>
+                <span className="text-[#787a87] block mb-1">播種日（年/月）</span>
                 <span className="font-mono text-gray-200 flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-[#4ade80]" />
                   {formattedSowingDate}
@@ -179,13 +174,11 @@ export const PlantDetailModal: React.FC<PlantDetailModalProps> = ({
                 <span className="text-[#787a87] block mb-1">播種からの経過</span>
                 <span className="font-mono text-gray-200 flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-[#fbbf24]" />
-                  {daysSinceSowing !== null
-                    ? daysSinceSowing === 0
-                      ? '本日播種'
-                      : `${daysSinceSowing} 日経過`
-                    : monthsSinceAcquired !== null
+                  {monthsSinceAcquired !== null
                     ? monthsSinceAcquired === 0
                       ? '今月 (1ヶ月目)'
+                      : monthsSinceAcquired >= 12
+                      ? `${Math.floor(monthsSinceAcquired / 12)}年${monthsSinceAcquired % 12 > 0 ? ` ${monthsSinceAcquired % 12}ヶ月` : ''} 経過`
                       : `${monthsSinceAcquired} ヶ月経過`
                     : '—'}
                 </span>
