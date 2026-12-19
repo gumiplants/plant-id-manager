@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Plant, GridSize, Theme } from '../types/plant';
 import { getDaysSince, getMonthsSince, formatYearMonth } from '../utils/storage';
-import { Droplet, Edit3, Trash2, Sprout, Box, Copy, CheckSquare, Square } from 'lucide-react';
+import { Droplet, Edit3, Trash2, Sprout, Copy, CheckSquare, Square } from 'lucide-react';
 
 interface NanoPlantGridProps {
   plants: Plant[];
@@ -174,11 +174,6 @@ export const NanoPlantGrid: React.FC<NanoPlantGridProps> = ({
                     <span className={`text-xs font-medium ${isDark ? 'text-[#787a87]' : 'text-stone-500'}`}>
                       {plant.japaneseName ? '和名・通称' : (plant.managementType === 'seedling' ? '実生品種名' : '品種名')}
                     </span>
-                    {plant.potSize && (
-                      <span className={`text-xs flex items-center gap-1 ${isDark ? 'text-gray-400' : 'text-stone-600'}`}>
-                        <Box className="w-3.5 h-3.5 opacity-60" /> {plant.potSize}
-                      </span>
-                    )}
                   </div>
                   <h3
                     className={`text-lg font-black leading-snug transition-colors mt-0.5 ${

@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Plant } from '../types/plant';
 import { getDaysSince, getMonthsSince, formatYearMonth } from '../utils/storage';
-import { X, Calendar, Edit3, Trash2, Sprout, Clock, Droplet, Box, Copy } from 'lucide-react';
+import { X, Calendar, Edit3, Trash2, Sprout, Clock, Droplet, Copy } from 'lucide-react';
 
 interface PlantDetailModalProps {
   plant: Plant | null;
@@ -238,24 +238,9 @@ export const PlantDetailModal: React.FC<PlantDetailModalProps> = ({
               </span>
             </div>
             <div>
-              <span className="text-[#787a87] block mb-1">
-                現在の鉢・サイズ
-              </span>
-              <span className="text-gray-200 flex items-center gap-1.5">
-                <Box className="w-3.5 h-3.5 text-gray-400" />
-                {plant.potSize || '未記録'}
-              </span>
-            </div>
-            <div>
               <span className="text-[#787a87] block mb-1">最終植え替え日</span>
               <span className="font-mono text-gray-200">
                 {formatYearMonth(plant.lastRepottedDate)}
-              </span>
-            </div>
-            <div className="col-span-2 sm:col-span-3 pt-1 border-t border-[#25262f]">
-              <span className="text-[#787a87] block mb-1">用土配合</span>
-              <span className="text-gray-200 break-words">
-                {plant.soilMix || '未記録'}
               </span>
             </div>
           </div>

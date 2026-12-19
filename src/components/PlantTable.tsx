@@ -69,12 +69,6 @@ export const PlantTable: React.FC<PlantTableProps> = ({
             <th scope="col" className="px-4 py-3.5 font-semibold">
               入手 / 播種年月
             </th>
-            <th scope="col" className="px-4 py-3.5 font-semibold">
-              鉢 / トレイ
-            </th>
-            <th scope="col" className="px-4 py-3.5 font-semibold hidden lg:table-cell">
-              用土配合
-            </th>
             <th scope="col" className="px-4 py-3.5 font-semibold text-right">
               操作
             </th>
@@ -215,28 +209,6 @@ export const PlantTable: React.FC<PlantTableProps> = ({
                   ) : (
                     <span className="text-gray-400">—</span>
                   )}
-                </td>
-
-                {/* 鉢サイズ */}
-                <td className="px-4 py-3 whitespace-nowrap text-xs">
-                  {plant.potSize ? (
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-md border ${
-                        isDark
-                          ? 'bg-emerald-950/40 text-emerald-300 border-emerald-800/50'
-                          : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                      }`}
-                    >
-                      {plant.potSize}
-                    </span>
-                  ) : (
-                    <span className="text-gray-400">—</span>
-                  )}
-                </td>
-
-                {/* 用土配合 */}
-                <td className={`px-4 py-3 text-xs max-w-xs truncate hidden lg:table-cell ${isDark ? 'text-gray-400' : 'text-slate-500'}`}>
-                  {plant.soilMix || <span className="text-gray-400">—</span>}
                 </td>
 
                 {/* 操作ボタン */}

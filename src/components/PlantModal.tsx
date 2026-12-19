@@ -5,10 +5,6 @@ import {
   saveFormDraft,
   loadFormDraft,
   clearFormDraft,
-  getStoredPotSizes,
-  saveStoredPotSize,
-  getStoredSoilMixes,
-  saveStoredSoilMix,
   getStoredLineages,
   saveStoredLineage,
 } from '../utils/storage';
@@ -39,27 +35,6 @@ interface PlantModalProps {
   defaultManagementType?: ManagementType;
   isDuplicate?: boolean;
 }
-
-const COMMON_POT_SIZES = [
-  'プレステラ90',
-  'プレステラ105',
-  'プレステラ120',
-  '2.5号スリット鉢',
-  '3号陶器鉢',
-  '3.5号陶器鉢',
-  '4号浅鉢',
-  '実生連結トレイ 24穴',
-  '実生トレイ (腰水用)',
-];
-
-const COMMON_SOIL_PRESETS = [
-  '赤玉土4 : 鹿沼土3 : 軽石3',
-  '軽石5 : 赤玉土3 : 鹿沼土2 (排水重視)',
-  '硬質赤玉5 : 日向土3 : ゼオライト2',
-  '種まき専用微粒子土 : バーミキュライト',
-  '赤玉土微粒8 : 鹿沼土微粒2 (熱湯消毒)',
-  '市販 多肉・サボテン専用土',
-];
 
 const COMMON_LINEAGE_PRESETS = [
   '台湾株選抜',
@@ -92,8 +67,6 @@ export const PlantModal: React.FC<PlantModalProps> = ({
   const [lastRepottedDate, setLastRepottedDate] = useState('');
   const [repottingHistory, setRepottingHistory] = useState<string[]>([]);
   const [newRepotDate, setNewRepotDate] = useState('');
-  const [soilMix, setSoilMix] = useState('');
-  const [potSize, setPotSize] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [notes, setNotes] = useState('');
   // 実生苗専用項目
@@ -117,26 +90,6 @@ export const PlantModal: React.FC<PlantModalProps> = ({
   const draftKey = editingPlant ? `edit_${editingPlant.id}` : 'new';
   const autoSaveTimerRef = useRef<number | null>(null);
   const manualNoticeTimerRef = useRef<number | null>(null);
-
-  // 鉢・サイズの候補一覧（ユーザー入力履歴 + 登録済み全株データ + デフォルト）
-  const availablePotSizes = useMemo(() => {
-    const custom = getStoredPotSizes();
-    const fromPlants = allPlants
-      .map((p) => p.potSize?.trim())
-      .filter((s): s is string => !!s);
-    const combined = Array.from(new Set([...custom, ...fromPlants, ...COMMON_POT_SIZES]));
-    return combined.filter(Boolean);
-  }, [allPlants, isOpen]);
-
-  // 用土配合の候補一覧（ユーザー入力履歴 + 登録済み全株データ + デフォルト）
-  const availableSoilMixes = useMemo(() => {
-    const custom = getStoredSoilMixes();
-    const fromPlants = allPlants
-      .map((p) => p.soilMix?.trim())
-      .filter((s): s is string => !!s);
-    const combined = Array.from(new Set([...custom, ...fromPlants, ...COMMON_SOIL_PRESETS]));
-    return combined.filter(Boolean);
-  }, [allPlants, isOpen]);
 
   // 血統・ナーセリー名の候補一覧（ユーザー入力履歴 + 登録済み全株データ + デフォルト）
   const availableLineages = useMemo(() => {
@@ -175,8 +128,6 @@ export const PlantModal: React.FC<PlantModalProps> = ({
         (existingDraft.repottingHistory || (existingDraft.lastRepottedDate ? [existingDraft.lastRepottedDate] : []))
           .map((d) => d.slice(0, 7))
       );
-      setSoilMix(existingDraft.soilMix || '');
-      setPotSize(existingDraft.potSize || '');
       setImageUrl(existingDraft.imageUrl || '');
       setNotes(existingDraft.notes || '');
       setSeedCount(existingDraft.seedCount !== undefined ? String(existingDraft.seedCount) : '');
@@ -204,8 +155,6 @@ export const PlantModal: React.FC<PlantModalProps> = ({
         (editingPlant.repottingHistory || (editingPlant.lastRepottedDate ? [editingPlant.lastRepottedDate] : []))
           .map((d) => d.slice(0, 7))
       );
-      setSoilMix(editingPlant.soilMix || '');
-      setPotSize(editingPlant.potSize || '');
       setImageUrl(editingPlant.imageUrl || '');
       setNotes(editingPlant.notes || '');
       setSeedCount(editingPlant.seedCount !== undefined ? String(editingPlant.seedCount) : '');
@@ -235,8 +184,6 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       setLastWateredDate(today);
       setLastRepottedDate(isSeedlingMode ? '' : thisMonth);
       setRepottingHistory(isSeedlingMode ? [] : [thisMonth]);
-      setSoilMix(isSeedlingMode ? '' : '赤玉土4 : 鹿沼土3 : 軽石3');
-      setPotSize(isSeedlingMode ? '' : 'プレステラ90');
       setImageUrl('');
       setNotes('');
       setSeedCount('');
@@ -264,8 +211,8 @@ export const PlantModal: React.FC<PlantModalProps> = ({
         lastWateredDate,
         lastRepottedDate,
         repottingHistory,
-        soilMix,
-        potSize,
+        soilMix: '',
+        potSize: '',
         imageUrl,
         notes,
         sowingDate: acquisitionDate,
@@ -293,7 +240,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
         setAutoSavedAt(timeStr);
       }
     },
-    [draftKey, id, name, japaneseName, category, managementType, lineageOrNursery, acquisitionDate, lastWateredDate, lastRepottedDate, repottingHistory, soilMix, potSize, imageUrl, notes, seedCount, germinationCount, pupCount]
+    [draftKey, id, name, japaneseName, category, managementType, lineageOrNursery, acquisitionDate, lastWateredDate, lastRepottedDate, repottingHistory, imageUrl, notes, seedCount, germinationCount, pupCount]
   );
 
   // 植え替え履歴への追加ハンドラー
@@ -341,7 +288,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
         window.clearTimeout(manualNoticeTimerRef.current);
       }
     };
-  }, [id, name, japaneseName, category, lineageOrNursery, acquisitionDate, lastWateredDate, soilMix, potSize, imageUrl, notes, isOpen, handleSaveDraft]);
+  }, [id, name, japaneseName, category, lineageOrNursery, acquisitionDate, lastWateredDate, imageUrl, notes, isOpen, handleSaveDraft]);
 
   // 写真ファイル選択ハンドラー (Base64)
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -392,8 +339,6 @@ export const PlantModal: React.FC<PlantModalProps> = ({
         (editingPlant.repottingHistory || (editingPlant.lastRepottedDate ? [editingPlant.lastRepottedDate] : []))
           .map((d) => d.slice(0, 7))
       );
-      setSoilMix(editingPlant.soilMix || '');
-      setPotSize(editingPlant.potSize || '');
       setImageUrl(editingPlant.imageUrl || '');
       setNotes(editingPlant.notes || '');
       setSeedCount(editingPlant.seedCount !== undefined ? String(editingPlant.seedCount) : '');
@@ -414,8 +359,6 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       setLastWateredDate(today);
       setLastRepottedDate(isSeedlingMode ? '' : thisMonth);
       setRepottingHistory(isSeedlingMode ? [] : [thisMonth]);
-      setSoilMix(isSeedlingMode ? '' : '赤玉土4 : 鹿沼土3 : 軽石3');
-      setPotSize(isSeedlingMode ? '' : 'プレステラ90');
       setImageUrl('');
       setNotes('');
       setSeedCount('');
@@ -538,13 +481,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
           .sort()
           .reverse();
 
-    // ユーザー独自の鉢・サイズ、用土配合、血統・ナーセリー名を次回候補として記録
-    if (!isSeedlingMode && potSize.trim()) {
-      saveStoredPotSize(potSize.trim());
-    }
-    if (!isSeedlingMode && soilMix.trim()) {
-      saveStoredSoilMix(soilMix.trim());
-    }
+    // ユーザー独自の血統・ナーセリー名を次回候補として記録
     if (lineageOrNursery.trim()) {
       saveStoredLineage(lineageOrNursery.trim());
     }
@@ -560,8 +497,8 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       lastWateredDate,
       lastRepottedDate: isSeedlingMode ? undefined : lastRepottedDate || undefined,
       repottingHistory: finalRepotHistory,
-      soilMix: isSeedlingMode ? '' : soilMix.trim(),
-      potSize: isSeedlingMode ? '' : potSize.trim(),
+      soilMix: '',
+      potSize: '',
       imageUrl: isSeedlingMode ? (editingPlant?.imageUrl || '') : imageUrl.trim(),
       notes: isSeedlingMode ? '' : notes.trim(),
       sowingDate: isSeedlingMode ? acquisitionDate : undefined,
@@ -1272,122 +1209,40 @@ export const PlantModal: React.FC<PlantModalProps> = ({
             )}
           </div>
 
-          {/* 血統/種子元 ＆ 鉢/トレイサイズ */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                血統・ナーセリー名
-              </label>
-              <input
-                type="text"
-                list="lineage-suggestions"
-                value={lineageOrNursery}
-                onChange={(e) => setLineageOrNursery(e.target.value)}
-                placeholder="例: 台湾株、現地球発根済、山城愛仙園"
-                className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-amber-400"
-              />
-              <datalist id="lineage-suggestions">
-                {availableLineages.map((item) => (
-                  <option key={item} value={item} />
-                ))}
-              </datalist>
-              {availableLineages.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-1.5 max-h-20 overflow-y-auto">
-                  {availableLineages.slice(0, 8).map((item) => {
-                    const isSelected = lineageOrNursery === item;
-                    return (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => setLineageOrNursery(item)}
-                        className={`text-[10px] px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'bg-amber-950/70 text-amber-300 border-amber-600/80 font-medium'
-                            : 'bg-[#27282f] hover:bg-[#32343d] text-gray-300 border-[#373944]'
-                        }`}
-                      >
-                        {item}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                現在の鉢・サイズ
-              </label>
-              <input
-                type="text"
-                list="pot-size-suggestions"
-                value={potSize}
-                onChange={(e) => setPotSize(e.target.value)}
-                placeholder="例: プレステラ90、3号陶器鉢"
-                className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-amber-400"
-              />
-              <datalist id="pot-size-suggestions">
-                {availablePotSizes.map((size) => (
-                  <option key={size} value={size} />
-                ))}
-              </datalist>
-              {availablePotSizes.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-1.5 max-h-20 overflow-y-auto">
-                  {availablePotSizes.slice(0, 8).map((size) => {
-                    const isSelected = potSize === size;
-                    return (
-                      <button
-                        key={size}
-                        type="button"
-                        onClick={() => setPotSize(size)}
-                        className={`text-[10px] px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'bg-amber-950/70 text-amber-300 border-amber-600/80 font-medium'
-                            : 'bg-[#27282f] hover:bg-[#32343d] text-gray-300 border-[#373944]'
-                        }`}
-                      >
-                        {size}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* 用土配合 */}
+          {/* 血統・ナーセリー名 */}
           <div>
             <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-              用土配合
+              血統・ナーセリー名
             </label>
             <input
               type="text"
-              list="soil-mix-suggestions"
-              value={soilMix}
-              onChange={(e) => setSoilMix(e.target.value)}
-              placeholder="例: 赤玉土4 : 鹿沼土3 : 軽石3"
+              list="lineage-suggestions"
+              value={lineageOrNursery}
+              onChange={(e) => setLineageOrNursery(e.target.value)}
+              placeholder="例: 台湾株、現地球発根済、山城愛仙園"
               className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-amber-400"
             />
-            <datalist id="soil-mix-suggestions">
-              {availableSoilMixes.map((preset) => (
-                <option key={preset} value={preset} />
+            <datalist id="lineage-suggestions">
+              {availableLineages.map((item) => (
+                <option key={item} value={item} />
               ))}
             </datalist>
-            {availableSoilMixes.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-1.5 max-h-24 overflow-y-auto">
-                {availableSoilMixes.slice(0, 8).map((preset) => {
-                  const isSelected = soilMix === preset;
+            {availableLineages.length > 0 && (
+              <div className="flex flex-wrap gap-1 mt-1.5 max-h-20 overflow-y-auto">
+                {availableLineages.slice(0, 8).map((item) => {
+                  const isSelected = lineageOrNursery === item;
                   return (
                     <button
-                      key={preset}
+                      key={item}
                       type="button"
-                      onClick={() => setSoilMix(preset)}
+                      onClick={() => setLineageOrNursery(item)}
                       className={`text-[10px] px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-amber-950/70 text-amber-300 border-amber-600/80 font-medium'
                           : 'bg-[#27282f] hover:bg-[#32343d] text-gray-300 border-[#373944]'
                       }`}
                     >
-                      {preset}
+                      {item}
                     </button>
                   );
                 })}
