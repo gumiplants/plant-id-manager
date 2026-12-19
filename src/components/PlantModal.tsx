@@ -160,13 +160,21 @@ export const PlantModal: React.FC<PlantModalProps> = ({
     const existingDraft = loadFormDraft(draftKey);
 
     if (existingDraft) {
-      setManagementType(existingDraft.managementType || defaultManagementType);
+      const draftType = existingDraft.managementType || defaultManagementType;
+      const isSeedlingDraft = draftType === 'seedling';
+      setManagementType(draftType);
       setId(existingDraft.id || '');
       setName(existingDraft.name || '');
       setJapaneseName(existingDraft.japaneseName || '');
       setCategory(existingDraft.category || 'agave');
       setLineageOrNursery(existingDraft.lineageOrNursery || '');
-      setAcquisitionDate(existingDraft.acquisitionDate ? existingDraft.acquisitionDate.slice(0, 7) : '');
+      setAcquisitionDate(
+        isSeedlingDraft
+          ? existingDraft.sowingDate || existingDraft.acquisitionDate || ''
+          : existingDraft.acquisitionDate
+          ? existingDraft.acquisitionDate.slice(0, 7)
+          : ''
+      );
       setLastWateredDate(existingDraft.lastWateredDate || '');
       setLastRepottedDate(existingDraft.lastRepottedDate ? existingDraft.lastRepottedDate.slice(0, 7) : '');
       setRepottingHistory(
@@ -188,13 +196,20 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       setDraftSavedAt(existingDraft.savedAt);
       setError(null);
     } else if (editingPlant) {
+      const isSeedlingEdit = editingPlant.managementType === 'seedling';
       setManagementType(editingPlant.managementType || 'normal');
       setId(editingPlant.id);
       setName(editingPlant.name);
       setJapaneseName(editingPlant.japaneseName || '');
       setCategory(editingPlant.category || 'agave');
       setLineageOrNursery(editingPlant.lineageOrNursery || '');
-      setAcquisitionDate(editingPlant.acquisitionDate ? editingPlant.acquisitionDate.slice(0, 7) : '');
+      setAcquisitionDate(
+        isSeedlingEdit
+          ? editingPlant.sowingDate || editingPlant.acquisitionDate || ''
+          : editingPlant.acquisitionDate
+          ? editingPlant.acquisitionDate.slice(0, 7)
+          : ''
+      );
       setLastWateredDate(editingPlant.lastWateredDate || '');
       setLastRepottedDate(editingPlant.lastRepottedDate ? editingPlant.lastRepottedDate.slice(0, 7) : '');
       setRepottingHistory(
@@ -227,13 +242,13 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       setIsNameManuallyEdited(false);
       setSuggestedMaster(null);
       setCategory(isSeedlingMode ? 'caudex' : 'agave');
-      setLineageOrNursery(isSeedlingMode ? 'Koehres種子' : '');
-      setAcquisitionDate(thisMonth);
+      setLineageOrNursery('');
+      setAcquisitionDate(isSeedlingMode ? today : thisMonth);
       setLastWateredDate(today);
-      setLastRepottedDate(thisMonth);
-      setRepottingHistory([thisMonth]);
-      setSoilMix(isSeedlingMode ? '種まき専用微粒子土 : バーミキュライト' : '赤玉土4 : 鹿沼土3 : 軽石3');
-      setPotSize(isSeedlingMode ? '実生連結トレイ 24穴' : 'プレステラ90');
+      setLastRepottedDate(isSeedlingMode ? '' : thisMonth);
+      setRepottingHistory(isSeedlingMode ? [] : [thisMonth]);
+      setSoilMix(isSeedlingMode ? '' : '赤玉土4 : 鹿沼土3 : 軽石3');
+      setPotSize(isSeedlingMode ? '' : 'プレステラ90');
       setImageUrl('');
       setNotes('');
       setSeedCount('');
@@ -374,6 +389,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
     }, 2500);
 
     if (editingPlant) {
+      const isSeedlingEdit = editingPlant.managementType === 'seedling';
       setId(editingPlant.id);
       setName(editingPlant.name);
       setJapaneseName(editingPlant.japaneseName || '');
@@ -381,7 +397,13 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       setSuggestedMaster(null);
       setCategory(editingPlant.category || 'agave');
       setLineageOrNursery(editingPlant.lineageOrNursery || '');
-      setAcquisitionDate(editingPlant.acquisitionDate ? editingPlant.acquisitionDate.slice(0, 7) : '');
+      setAcquisitionDate(
+        isSeedlingEdit
+          ? editingPlant.sowingDate || editingPlant.acquisitionDate || ''
+          : editingPlant.acquisitionDate
+          ? editingPlant.acquisitionDate.slice(0, 7)
+          : ''
+      );
       setLastWateredDate(editingPlant.lastWateredDate || '');
       setLastRepottedDate(editingPlant.lastRepottedDate ? editingPlant.lastRepottedDate.slice(0, 7) : '');
       setRepottingHistory(
@@ -392,25 +414,30 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       setPotSize(editingPlant.potSize || '');
       setImageUrl(editingPlant.imageUrl || '');
       setNotes(editingPlant.notes || '');
+      setSeedCount(editingPlant.seedCount !== undefined ? String(editingPlant.seedCount) : '');
+      setGerminationCount(editingPlant.germinationCount !== undefined ? String(editingPlant.germinationCount) : '');
     } else {
       const today = new Date().toISOString().split('T')[0];
       const thisMonth = today.slice(0, 7);
-      const autoId = generateNextId('AGV', allPlants);
+      const isSeedlingMode = managementType === 'seedling';
+      const autoId = generateNextId(isSeedlingMode ? 'SDL' : 'AGV', allPlants);
       setId(autoId);
       setName('');
       setJapaneseName('');
       setIsNameManuallyEdited(false);
       setSuggestedMaster(null);
-      setCategory('agave');
+      setCategory(isSeedlingMode ? 'caudex' : 'agave');
       setLineageOrNursery('');
-      setAcquisitionDate(thisMonth);
+      setAcquisitionDate(isSeedlingMode ? today : thisMonth);
       setLastWateredDate(today);
-      setLastRepottedDate(thisMonth);
-      setRepottingHistory([thisMonth]);
-      setSoilMix('赤玉土4 : 鹿沼土3 : 軽石3');
-      setPotSize('プレステラ90');
+      setLastRepottedDate(isSeedlingMode ? '' : thisMonth);
+      setRepottingHistory(isSeedlingMode ? [] : [thisMonth]);
+      setSoilMix(isSeedlingMode ? '' : '赤玉土4 : 鹿沼土3 : 軽石3');
+      setPotSize(isSeedlingMode ? '' : 'プレステラ90');
       setImageUrl('');
       setNotes('');
+      setSeedCount('');
+      setGerminationCount('');
     }
     setError(null);
   };
@@ -487,7 +514,8 @@ export const PlantModal: React.FC<PlantModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmedId = id.trim();
+    const isSeedlingMode = managementType === 'seedling';
+    const trimmedId = id.trim() || (isSeedlingMode ? generateNextId('SDL', allPlants) : '');
     const trimmedName = formatScientificName(name.trim());
     const trimmedJapaneseName = japaneseName.trim();
 
@@ -496,7 +524,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       return;
     }
     if (!trimmedName && !trimmedJapaneseName) {
-      setError('和名・通称または品種名を入力してください。');
+      setError(isSeedlingMode ? '品種名を入力してください。' : '和名・通称または品種名を入力してください。');
       return;
     }
 
@@ -513,21 +541,25 @@ export const PlantModal: React.FC<PlantModalProps> = ({
     const parsedSeedCount = seedCount ? parseInt(seedCount, 10) : undefined;
     const parsedGerminationCount = germinationCount ? parseInt(germinationCount, 10) : undefined;
 
-    // 植え替え履歴の整理
-    const finalRepotHistory = Array.from(
-      new Set(
-        [
-          lastRepottedDate ? lastRepottedDate : null,
-          ...repottingHistory,
-        ].filter(Boolean) as string[]
-      )
-    ).sort().reverse();
+    // 植え替え履歴の整理（通常株のみ）
+    const finalRepotHistory = isSeedlingMode
+      ? []
+      : Array.from(
+          new Set(
+            [
+              lastRepottedDate ? lastRepottedDate : null,
+              ...repottingHistory,
+            ].filter(Boolean) as string[]
+          )
+        )
+          .sort()
+          .reverse();
 
     // ユーザー独自の鉢・サイズ、用土配合、血統・ナーセリー名を次回候補として記録
-    if (potSize.trim()) {
+    if (!isSeedlingMode && potSize.trim()) {
       saveStoredPotSize(potSize.trim());
     }
-    if (soilMix.trim()) {
+    if (!isSeedlingMode && soilMix.trim()) {
       saveStoredSoilMix(soilMix.trim());
     }
     if (lineageOrNursery.trim()) {
@@ -543,16 +575,16 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       lineageOrNursery: lineageOrNursery.trim(),
       acquisitionDate,
       lastWateredDate,
-      lastRepottedDate: lastRepottedDate || undefined,
+      lastRepottedDate: isSeedlingMode ? undefined : lastRepottedDate || undefined,
       repottingHistory: finalRepotHistory,
-      soilMix: soilMix.trim(),
-      potSize: potSize.trim(),
-      imageUrl: imageUrl.trim(),
-      notes: notes.trim(),
-      sowingDate: acquisitionDate,
-      seedCount: !isNaN(Number(parsedSeedCount)) ? parsedSeedCount : undefined,
-      germinationCount: !isNaN(Number(parsedGerminationCount)) ? parsedGerminationCount : undefined,
-      pupCount: managementType !== 'seedling' && pupCount ? parseInt(pupCount, 10) : undefined,
+      soilMix: isSeedlingMode ? '' : soilMix.trim(),
+      potSize: isSeedlingMode ? '' : potSize.trim(),
+      imageUrl: isSeedlingMode ? (editingPlant?.imageUrl || '') : imageUrl.trim(),
+      notes: isSeedlingMode ? '' : notes.trim(),
+      sowingDate: isSeedlingMode ? acquisitionDate : undefined,
+      seedCount: isSeedlingMode && !isNaN(Number(parsedSeedCount)) ? parsedSeedCount : undefined,
+      germinationCount: isSeedlingMode && !isNaN(Number(parsedGerminationCount)) ? parsedGerminationCount : undefined,
+      pupCount: !isSeedlingMode && pupCount ? parseInt(pupCount, 10) : undefined,
     });
     onClose();
   };
@@ -677,6 +709,9 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                   if (!editingPlant && id.startsWith('SDL')) {
                     handleAutoId('AGV', 'agave');
                   }
+                  if (acquisitionDate && acquisitionDate.length > 7) {
+                    setAcquisitionDate(acquisitionDate.slice(0, 7));
+                  }
                 }}
                 className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer border ${
                   managementType === 'normal'
@@ -695,6 +730,9 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                   if (!editingPlant && !id.startsWith('SDL')) {
                     handleAutoId('SDL', category);
                   }
+                  if (!acquisitionDate || acquisitionDate.length === 7) {
+                    setAcquisitionDate(new Date().toISOString().split('T')[0]);
+                  }
                 }}
                 className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer border ${
                   managementType === 'seedling'
@@ -708,59 +746,211 @@ export const PlantModal: React.FC<PlantModalProps> = ({
             </div>
           </div>
 
-          {/* 実生苗専用：播種情報バナー */}
-          {managementType === 'seedling' && (
-            <div className="bg-[#14231b] border border-[#234c36] rounded-xl p-3.5 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#4ade80] flex items-center gap-1.5">
-                  <Sprout className="w-4 h-4" />
-                  実生データ (播種・発芽ステータス)
-                </span>
-                {seedCount && germinationCount && Number(seedCount) > 0 && (
-                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-[#1b432e] text-[#4ade80] border border-[#28593d]">
-                    発芽率: {Math.round((Number(germinationCount) / Number(seedCount)) * 100)}%
-                  </span>
+          {managementType === 'seedling' ? (
+            /* 実生苗専用：シンプル6項目フォーム（品種名・播種粒数・発芽数・播種日・種子元・水やり日） */
+            <div className="space-y-4">
+              {/* 1. 品種名（和名入力で学名を自動推定） */}
+              <div className="space-y-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-semibold text-gray-300">
+                        品種名（和名・通称） <span className="text-[#4ade80]">*</span>
+                      </label>
+                      <span className="text-[10px] text-gray-400">
+                        入力で学名を自動推定
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      value={japaneseName}
+                      onChange={(e) => handleJapaneseNameChange(e.target.value)}
+                      placeholder="例: パキポディウム・ホロンベンセ"
+                      className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#4ade80]"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-semibold text-gray-300">
+                        品種名 (学名/英名)
+                      </label>
+                      {name && suggestedMaster && name === suggestedMaster.scientificName && (
+                        <span className="text-[10px] text-emerald-400 flex items-center gap-1 font-medium animate-in fade-in duration-200">
+                          <Sparkles className="w-3 h-3 text-amber-400" />
+                          和名から自動入力済
+                        </span>
+                      )}
+                    </div>
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={(e) => handleScientificNameChange(e.target.value)}
+                      onBlur={handleScientificNameBlur}
+                      placeholder='例: Pachypodium "horombense"'
+                      className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#4ade80]"
+                    />
+                  </div>
+                </div>
+
+                {suggestedMaster && name !== suggestedMaster.scientificName && (
+                  <div className="bg-[#18261e] border border-[#2b4c37] rounded-xl p-2 px-3 flex items-center justify-between text-xs animate-in fade-in duration-150">
+                    <div className="flex items-center gap-2 text-emerald-300 min-w-0">
+                      <Sparkles className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+                      <span className="text-gray-300 text-[11px] flex-shrink-0">学名候補:</span>
+                      <span className="font-semibold text-emerald-200 truncate font-mono">
+                        {suggestedMaster.scientificName}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleApplySuggestion(suggestedMaster)}
+                      className="px-2.5 py-0.5 text-[11px] font-bold text-black bg-[#4ade80] hover:bg-[#22c55e] rounded-lg transition-colors flex-shrink-0 cursor-pointer ml-2 shadow-sm"
+                    >
+                      学名に適用
+                    </button>
+                  </div>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-medium text-gray-300 mb-1">
-                    播種粒数 (種まき数)
-                  </label>
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="number"
-                      min="0"
-                      value={seedCount}
-                      onChange={(e) => setSeedCount(e.target.value)}
-                      placeholder="例: 20"
-                      className="w-full px-3 py-1.5 text-xs bg-[#192c22] border border-[#2b543d] rounded-lg text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#4ade80]"
-                    />
-                    <span className="text-xs text-gray-400">粒</span>
-                  </div>
+              {/* 2. 播種粒数 ＆ 3. 発芽数 */}
+              <div className="bg-[#14231b] border border-[#234c36] rounded-xl p-3.5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#4ade80] flex items-center gap-1.5">
+                    <Sprout className="w-4 h-4" />
+                    播種粒数・発芽数
+                  </span>
+                  {seedCount && germinationCount && Number(seedCount) > 0 && (
+                    <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-[#1b432e] text-[#4ade80] border border-[#28593d]">
+                      発芽率: {Math.round((Number(germinationCount) / Number(seedCount)) * 100)}%
+                    </span>
+                  )}
                 </div>
 
-                <div>
-                  <label className="block text-[11px] font-medium text-gray-300 mb-1">
-                    発芽確認数
-                  </label>
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="number"
-                      min="0"
-                      value={germinationCount}
-                      onChange={(e) => setGerminationCount(e.target.value)}
-                      placeholder="例: 16"
-                      className="w-full px-3 py-1.5 text-xs bg-[#192c22] border border-[#2b543d] rounded-lg text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#4ade80]"
-                    />
-                    <span className="text-xs text-gray-400">株</span>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-gray-300 mb-1">
+                      播種粒数
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        min="0"
+                        value={seedCount}
+                        onChange={(e) => setSeedCount(e.target.value)}
+                        placeholder="例: 20"
+                        className="w-full px-3 py-2 text-sm bg-[#192c22] border border-[#2b543d] rounded-lg text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#4ade80]"
+                      />
+                      <span className="text-xs text-gray-400">粒</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-medium text-gray-300 mb-1">
+                      発芽数
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        min="0"
+                        value={germinationCount}
+                        onChange={(e) => setGerminationCount(e.target.value)}
+                        placeholder="例: 16"
+                        className="w-full px-3 py-2 text-sm bg-[#192c22] border border-[#2b543d] rounded-lg text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#4ade80]"
+                      />
+                      <span className="text-xs text-gray-400">株</span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          )}
 
+              {/* 4. 播種日 ＆ 6. 水やり日 */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-gray-300">
+                      播種日
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setAcquisitionDate(new Date().toISOString().split('T')[0])}
+                      className="text-[10px] text-[#4ade80] hover:underline cursor-pointer"
+                    >
+                      今日にする
+                    </button>
+                  </div>
+                  <input
+                    type="date"
+                    value={acquisitionDate.length === 10 ? acquisitionDate : ''}
+                    onChange={(e) => setAcquisitionDate(e.target.value)}
+                    className="w-full px-3 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 focus:outline-none focus:border-[#4ade80]"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-gray-300">
+                      水やり日
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setLastWateredDate(new Date().toISOString().split('T')[0])}
+                      className="text-[10px] text-[#4ade80] hover:underline cursor-pointer"
+                    >
+                      今日にする
+                    </button>
+                  </div>
+                  <input
+                    type="date"
+                    value={lastWateredDate}
+                    onChange={(e) => setLastWateredDate(e.target.value)}
+                    className="w-full px-3 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 focus:outline-none focus:border-[#4ade80]"
+                  />
+                </div>
+              </div>
+
+              {/* 5. 種子元 */}
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+                  種子元
+                </label>
+                <input
+                  type="text"
+                  list="lineage-suggestions"
+                  value={lineageOrNursery}
+                  onChange={(e) => setLineageOrNursery(e.target.value)}
+                  placeholder="例: ドイツ Koehres種子、自家採取"
+                  className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#4ade80]"
+                />
+                <datalist id="lineage-suggestions">
+                  {availableLineages.map((item) => (
+                    <option key={item} value={item} />
+                  ))}
+                </datalist>
+                {availableLineages.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-1.5 max-h-20 overflow-y-auto">
+                    {availableLineages.slice(0, 8).map((item) => {
+                      const isSelected = lineageOrNursery === item;
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => setLineageOrNursery(item)}
+                          className={`text-[10px] px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'bg-emerald-950/70 text-[#4ade80] border-emerald-600/80 font-medium'
+                              : 'bg-[#27282f] hover:bg-[#32343d] text-gray-300 border-[#373944]'
+                          }`}
+                        >
+                          {item}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
           {/* 写真アップロード / プレビュー */}
           <div className="bg-[#17181c] border border-[#2b2c34] rounded-xl p-4">
             <label className="block text-xs font-semibold text-gray-300 mb-2">
@@ -831,15 +1021,6 @@ export const PlantModal: React.FC<PlantModalProps> = ({
               </label>
               <div className="flex items-center gap-1.5 text-xs text-gray-400">
                 <span className="text-[11px]">自動採番:</span>
-                {managementType === 'seedling' && (
-                  <button
-                    type="button"
-                    onClick={() => handleAutoId('SDL', category)}
-                    className="px-2 py-0.5 rounded bg-[#1a3828] hover:bg-[#234c36] text-[#4ade80] border border-[#295b3f] text-[11px] font-semibold transition-colors cursor-pointer"
-                  >
-                    SDL (実生)
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={() => handleAutoId('AGV', 'agave')}
@@ -874,7 +1055,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
               type="text"
               value={id}
               onChange={(e) => setId(e.target.value)}
-              placeholder={managementType === 'seedling' ? '例: SDL-001, CDX-SD-001, EUP-SD-001' : '例: AGV-001, CDX-002, EUP-001'}
+              placeholder="例: AGV-001, CDX-002, EUP-001"
               className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-amber-400 font-mono"
               required
             />
@@ -933,7 +1114,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-semibold text-gray-300">
-                    {managementType === 'seedling' ? '実生品種名 (学名/英名)' : '品種名 (学名/英名)'}
+                    品種名 (学名/英名)
                   </label>
                   {name && suggestedMaster && name === suggestedMaster.scientificName && (
                     <span className="text-[10px] text-emerald-400 flex items-center gap-1 font-medium animate-in fade-in duration-200">
@@ -947,7 +1128,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                   value={name}
                   onChange={(e) => handleScientificNameChange(e.target.value)}
                   onBlur={handleScientificNameBlur}
-                  placeholder={managementType === 'seedling' ? '例: Pachypodium gracilius (実生)' : '例: Pachypodium "horombense"'}
+                  placeholder='例: Pachypodium "horombense"'
                   className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-amber-400"
                 />
               </div>
@@ -979,7 +1160,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="block text-xs font-semibold text-gray-300">
-                  {managementType === 'seedling' ? '播種年月 (種まき)' : '入手年月'}
+                  入手年月
                 </label>
                 <button
                   type="button"
@@ -1112,14 +1293,14 @@ export const PlantModal: React.FC<PlantModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                {managementType === 'seedling' ? '種子元・採取先 / ナーセリー' : '血統・ナーセリー名'}
+                血統・ナーセリー名
               </label>
               <input
                 type="text"
                 list="lineage-suggestions"
                 value={lineageOrNursery}
                 onChange={(e) => setLineageOrNursery(e.target.value)}
-                placeholder={managementType === 'seedling' ? '例: ドイツ Koehres種子、自家採取' : '例: 台湾株、現地球発根済、山城愛仙園'}
+                placeholder="例: 台湾株、現地球発根済、山城愛仙園"
                 className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-amber-400"
               />
               <datalist id="lineage-suggestions">
@@ -1151,14 +1332,14 @@ export const PlantModal: React.FC<PlantModalProps> = ({
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                {managementType === 'seedling' ? '現在の鉢・サイズ (トレイ)' : '現在の鉢・サイズ'}
+                現在の鉢・サイズ
               </label>
               <input
                 type="text"
                 list="pot-size-suggestions"
                 value={potSize}
                 onChange={(e) => setPotSize(e.target.value)}
-                placeholder={managementType === 'seedling' ? '例: 実生連結トレイ 24穴、プレステラ90' : '例: プレステラ90、3号陶器鉢'}
+                placeholder="例: プレステラ90、3号陶器鉢"
                 className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-amber-400"
               />
               <datalist id="pot-size-suggestions">
@@ -1232,42 +1413,38 @@ export const PlantModal: React.FC<PlantModalProps> = ({
           </div>
 
           {/* 子株数（通常株のみ） */}
-          {managementType !== 'seedling' && (
-            <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                子株の数
-              </label>
-              <div className="flex items-center gap-1.5">
-                <input
-                  type="number"
-                  min="0"
-                  value={pupCount}
-                  onChange={(e) => setPupCount(e.target.value)}
-                  placeholder="例: 3"
-                  className="w-32 px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-amber-400"
-                />
-                <span className="text-xs text-gray-400">株</span>
-              </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+              子株の数
+            </label>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                min="0"
+                value={pupCount}
+                onChange={(e) => setPupCount(e.target.value)}
+                placeholder="例: 3"
+                className="w-32 px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-amber-400"
+              />
+              <span className="text-xs text-gray-400">株</span>
             </div>
-          )}
+          </div>
 
           {/* メモ */}
           <div>
             <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-              {managementType === 'seedling' ? '実生メモ・管理ログ' : '育成メモ・管理履歴'}
+              育成メモ・管理履歴
             </label>
             <textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder={
-                managementType === 'seedling'
-                  ? '腰水管理、パネルヒーター温度、ラップ密閉、ベンレート殺菌、LED照射など自由に記録'
-                  : 'LED照射時間、サーキュレーター風量、肥料、特徴など自由に記録'
-              }
+              placeholder="LED照射時間、サーキュレーター風量、肥料、特徴など自由に記録"
               className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-amber-400 resize-y"
             />
           </div>
+            </>
+          )}
 
           {/* フッターアクションエリア */}
           <div className="flex items-center justify-between pt-4 border-t border-[#2e3038] flex-wrap gap-3">
