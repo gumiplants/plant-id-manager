@@ -343,7 +343,7 @@ export interface PlantDraft {
   id: string;
   name: string;
   japaneseName?: string;
-  category: 'agave' | 'caudex' | 'shrub' | 'cactus' | 'euphorbia' | 'other';
+  category: 'agave' | 'caudex' | 'shrub' | 'cactus' | 'euphorbia' | 'foliage' | 'other';
   managementType?: 'normal' | 'seedling';
   lineageOrNursery: string;
   acquisitionDate: string;

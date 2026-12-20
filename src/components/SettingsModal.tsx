@@ -223,6 +223,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       shrub: '灌木植物',
       cactus: 'サボテン',
       euphorbia: 'ユーフォルビア',
+      foliage: '観葉植物',
       other: '多肉植物',
     };
 

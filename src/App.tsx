@@ -247,6 +247,9 @@ export const App: React.FC = () => {
         case 'euphorbia':
           prefix = 'EUP';
           break;
+        case 'foliage':
+          prefix = 'FOL';
+          break;
         case 'other':
           prefix = 'SUC';
           break;
@@ -377,6 +380,9 @@ export const App: React.FC = () => {
             return false;
           }
           if (activeCategory === 'euphorbia' && !(plant.id.startsWith('EUP') || plant.name.toLowerCase().includes('euphorbia') || plant.name.includes('ユーフォルビア') || plant.name.includes('オベサ') || plant.name.includes('ホリダ') || plant.name.includes('ギラウミニアナ') || plant.name.includes('バリダ') || plant.name.includes('クラビゲラ'))) {
+            return false;
+          }
+          if (activeCategory === 'foliage' && !(plant.id.startsWith('FOL') || plant.name.includes('観葉'))) {
             return false;
           }
           if (activeCategory === 'other' && plant.category !== 'other' && !plant.id.startsWith('SUC')) {

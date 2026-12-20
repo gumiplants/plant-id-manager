@@ -3,7 +3,7 @@
 export interface PlantNameMaster {
   keywords: string[];
   scientificName: string;
-  category: 'agave' | 'caudex' | 'shrub' | 'cactus' | 'euphorbia' | 'other';
+  category: 'agave' | 'caudex' | 'shrub' | 'cactus' | 'euphorbia' | 'foliage' | 'other';
   prefix: string;
 }
 
@@ -2261,49 +2261,58 @@ const RAW_GENUS_ENTRIES: GenusEntry[] = [
   { kana: 'ラリーリーチア', latin: 'Larryleachia', category: 'caudex', prefix: 'CDX' },
   { kana: 'フーディア', latin: 'Hoodia', category: 'caudex', prefix: 'CDX' },
   { kana: 'タバレシア', latin: 'Tavaresia', category: 'caudex', prefix: 'CDX' },
-  { kana: 'ホヤ', latin: 'Hoya', category: 'other', prefix: 'SUC' },
-  { kana: 'ディスキディア', latin: 'Dischidia', category: 'other', prefix: 'SUC' },
-  { kana: 'ビカクシダ', latin: 'Platycerium', category: 'other', prefix: 'SUC' },
-  { kana: 'プラティセリウム', latin: 'Platycerium', category: 'other', prefix: 'SUC' },
-  { kana: 'ドリナリア', latin: 'Drynaria', category: 'other', prefix: 'SUC' },
-  { kana: 'レカノプテリス', latin: 'Lecanopteris', category: 'other', prefix: 'SUC' },
-  { kana: 'アグラオモルファ', latin: 'Aglaomorpha', category: 'other', prefix: 'SUC' },
-  { kana: 'サンスベリア', latin: 'Sansevieria', category: 'other', prefix: 'SUC' },
-  { kana: 'サンセベリア', latin: 'Sansevieria', category: 'other', prefix: 'SUC' },
-  { kana: 'ドラセナ', latin: 'Dracaena', category: 'other', prefix: 'SUC' },
-  { kana: 'モンステラ', latin: 'Monstera', category: 'other', prefix: 'SUC' },
-  { kana: 'フィロデンドロン', latin: 'Philodendron', category: 'other', prefix: 'SUC' },
-  { kana: 'アンスリウム', latin: 'Anthurium', category: 'other', prefix: 'SUC' },
-  { kana: 'アロカシア', latin: 'Alocasia', category: 'other', prefix: 'SUC' },
-  { kana: 'コロカシア', latin: 'Colocasia', category: 'other', prefix: 'SUC' },
-  { kana: 'アグラオネマ', latin: 'Aglaonema', category: 'other', prefix: 'SUC' },
-  { kana: 'ディフェンバキア', latin: 'Dieffenbachia', category: 'other', prefix: 'SUC' },
-  { kana: 'シンゴニウム', latin: 'Syngonium', category: 'other', prefix: 'SUC' },
-  { kana: 'カラジウム', latin: 'Caladium', category: 'other', prefix: 'SUC' },
-  { kana: 'アミドリウム', latin: 'Amydrium', category: 'other', prefix: 'SUC' },
-  { kana: 'ラフィドフォラ', latin: 'Rhaphidophora', category: 'other', prefix: 'SUC' },
-  { kana: 'エピプレムナム', latin: 'Epipremnum', category: 'other', prefix: 'SUC' },
-  { kana: 'スキンダプサス', latin: 'Scindapsus', category: 'other', prefix: 'SUC' },
-  { kana: 'ホマロメナ', latin: 'Homalomena', category: 'other', prefix: 'SUC' },
-  { kana: 'スキスマトグロッティス', latin: 'Schismatoglottis', category: 'other', prefix: 'SUC' },
-  { kana: 'ブセファランドラ', latin: 'Bucephalandra', category: 'other', prefix: 'SUC' },
-  { kana: 'アヌビアス', latin: 'Anubias', category: 'other', prefix: 'SUC' },
-  { kana: 'クリプトコリネ', latin: 'Cryptocoryne', category: 'other', prefix: 'SUC' },
-  { kana: 'ザミオクルカス', latin: 'Zamioculcas', category: 'other', prefix: 'SUC' },
-  { kana: 'ベゴニア', latin: 'Begonia', category: 'other', prefix: 'SUC' },
-  { kana: 'ペペロミア', latin: 'Peperomia', category: 'other', prefix: 'SUC' },
-  { kana: 'ピレア', latin: 'Pilea', category: 'other', prefix: 'SUC' },
-  { kana: 'カラテア', latin: 'Calathea', category: 'other', prefix: 'SUC' },
-  { kana: 'マランタ', latin: 'Maranta', category: 'other', prefix: 'SUC' },
-  { kana: 'ストロマンテ', latin: 'Stromanthe', category: 'other', prefix: 'SUC' },
-  { kana: 'クテナンテ', latin: 'Ctenanthe', category: 'other', prefix: 'SUC' },
-  { kana: 'ネペンテス', latin: 'Nepenthes', category: 'other', prefix: 'SUC' },
-  { kana: 'ウツボカズラ', latin: 'Nepenthes', category: 'other', prefix: 'SUC' },
-  { kana: 'サラセニア', latin: 'Sarracenia', category: 'other', prefix: 'SUC' },
-  { kana: 'ドロセラ', latin: 'Drosera', category: 'other', prefix: 'SUC' },
-  { kana: 'ピンギキュラ', latin: 'Pinguicula', category: 'other', prefix: 'SUC' },
-  { kana: 'ヘリアンフォラ', latin: 'Heliamphora', category: 'other', prefix: 'SUC' },
-  { kana: 'セファロタス', latin: 'Cephalotus', category: 'other', prefix: 'SUC' },
+  { kana: 'ホヤ', latin: 'Hoya', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ディスキディア', latin: 'Dischidia', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ビカクシダ', latin: 'Platycerium', category: 'foliage', prefix: 'FOL' },
+  { kana: 'プラティセリウム', latin: 'Platycerium', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ドリナリア', latin: 'Drynaria', category: 'foliage', prefix: 'FOL' },
+  { kana: 'レカノプテリス', latin: 'Lecanopteris', category: 'foliage', prefix: 'FOL' },
+  { kana: 'アグラオモルファ', latin: 'Aglaomorpha', category: 'foliage', prefix: 'FOL' },
+  { kana: 'サンスベリア', latin: 'Sansevieria', category: 'foliage', prefix: 'FOL' },
+  { kana: 'サンセベリア', latin: 'Sansevieria', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ドラセナ', latin: 'Dracaena', category: 'foliage', prefix: 'FOL' },
+  { kana: 'モンステラ', latin: 'Monstera', category: 'foliage', prefix: 'FOL' },
+  { kana: 'フィロデンドロン', latin: 'Philodendron', category: 'foliage', prefix: 'FOL' },
+  { kana: 'アンスリウム', latin: 'Anthurium', category: 'foliage', prefix: 'FOL' },
+  { kana: 'アロカシア', latin: 'Alocasia', category: 'foliage', prefix: 'FOL' },
+  { kana: 'コロカシア', latin: 'Colocasia', category: 'foliage', prefix: 'FOL' },
+  { kana: 'アグラオネマ', latin: 'Aglaonema', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ディフェンバキア', latin: 'Dieffenbachia', category: 'foliage', prefix: 'FOL' },
+  { kana: 'シンゴニウム', latin: 'Syngonium', category: 'foliage', prefix: 'FOL' },
+  { kana: 'カラジウム', latin: 'Caladium', category: 'foliage', prefix: 'FOL' },
+  { kana: 'アミドリウム', latin: 'Amydrium', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ラフィドフォラ', latin: 'Rhaphidophora', category: 'foliage', prefix: 'FOL' },
+  { kana: 'エピプレムナム', latin: 'Epipremnum', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ポトス', latin: 'Epipremnum', category: 'foliage', prefix: 'FOL' },
+  { kana: 'スキンダプサス', latin: 'Scindapsus', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ホマロメナ', latin: 'Homalomena', category: 'foliage', prefix: 'FOL' },
+  { kana: 'スキスマトグロッティス', latin: 'Schismatoglottis', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ブセファランドラ', latin: 'Bucephalandra', category: 'foliage', prefix: 'FOL' },
+  { kana: 'アヌビアス', latin: 'Anubias', category: 'foliage', prefix: 'FOL' },
+  { kana: 'クリプトコリネ', latin: 'Cryptocoryne', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ザミオクルカス', latin: 'Zamioculcas', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ベゴニア', latin: 'Begonia', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ペペロミア', latin: 'Peperomia', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ピレア', latin: 'Pilea', category: 'foliage', prefix: 'FOL' },
+  { kana: 'カラテア', latin: 'Calathea', category: 'foliage', prefix: 'FOL' },
+  { kana: 'マランタ', latin: 'Maranta', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ストロマンテ', latin: 'Stromanthe', category: 'foliage', prefix: 'FOL' },
+  { kana: 'クテナンテ', latin: 'Ctenanthe', category: 'foliage', prefix: 'FOL' },
+  { kana: 'フィカス', latin: 'Ficus', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ガジュマル', latin: 'Ficus microcarpa', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ウンベラータ', latin: 'Ficus umbellata', category: 'foliage', prefix: 'FOL' },
+  { kana: 'パキラ', latin: 'Pachira', category: 'foliage', prefix: 'FOL' },
+  { kana: 'エバーフレッシュ', latin: 'Cojoba arborea', category: 'foliage', prefix: 'FOL' },
+  { kana: 'シェフレラ', latin: 'Schefflera', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ストレリチア', latin: 'Strelitzia', category: 'foliage', prefix: 'FOL' },
+  { kana: 'オーガスタ', latin: 'Strelitzia nicolai', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ネペンテス', latin: 'Nepenthes', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ウツボカズラ', latin: 'Nepenthes', category: 'foliage', prefix: 'FOL' },
+  { kana: 'サラセニア', latin: 'Sarracenia', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ドロセラ', latin: 'Drosera', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ピンギキュラ', latin: 'Pinguicula', category: 'foliage', prefix: 'FOL' },
+  { kana: 'ヘリアンフォラ', latin: 'Heliamphora', category: 'foliage', prefix: 'FOL' },
+  { kana: 'セファロタス', latin: 'Cephalotus', category: 'foliage', prefix: 'FOL' },
   { kana: 'ミルメコディア', latin: 'Myrmecodia', category: 'caudex', prefix: 'CDX' },
   { kana: 'ヒドノフィツム', latin: 'Hydnophytum', category: 'caudex', prefix: 'CDX' },
 ];
@@ -3233,15 +3242,22 @@ export function formatScientificName(name: string): string {
 function getPrefixByCategory(category?: PlantNameMaster['category'], scientificName = ''): string {
   if (category === 'agave') return 'AGV';
   if (category === 'caudex') return 'CDX';
-  if (category === 'shrub') return 'CDX';
+  if (category === 'shrub') return 'SHR';
   if (category === 'cactus') return 'COP';
   if (category === 'euphorbia') return 'EUP';
+  if (category === 'foliage') return 'FOL';
   if (category === 'other') return 'SUC';
-  if (/^Pachypodium|Operculicarya|Adenia|Dorstenia|Tylecodon|Othonna|Pelargonium|Ceraria|Dioscorea|Fockea|Adenium/i.test(scientificName)) {
+  if (/^Commiphora|Boswellia|Bursera|Operculicarya|Senna|Moringa|Delonix/i.test(scientificName)) {
+    return 'SHR';
+  }
+  if (/^Pachypodium|Adenia|Dorstenia|Tylecodon|Othonna|Pelargonium|Ceraria|Dioscorea|Fockea|Adenium/i.test(scientificName)) {
     return 'CDX';
   }
   if (/^Euphorbia|Monadenium/i.test(scientificName)) return 'EUP';
   if (/^Copiapoa|Astrophytum|Gymnocalycium|Lophophora|Ariocarpus|Mammillaria|Echinocactus|Ferocactus/i.test(scientificName)) return 'COP';
+  if (/^Monstera|Philodendron|Anthurium|Platycerium|Ficus|Pachira|Alocasia|Aglaonema|Calathea|Sansevieria|Dracaena|Epipremnum|Scindapsus|Homalomena|Begonia|Peperomia|Hoya/i.test(scientificName)) {
+    return 'FOL';
+  }
   if (/^Haworthia|Aloe|Echeveria|Lithops|Conophytum|Crassula|Sedum|Dudleya|Gasteria|Kalanchoe|Aeonium|Sempervivum|Pachyphytum|Graptopetalum/i.test(scientificName)) {
     return 'SUC';
   }

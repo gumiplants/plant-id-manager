@@ -190,6 +190,8 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       const initialPrefix = isSeedlingMode
         ? initialCategory === 'other'
           ? 'SUC'
+          : initialCategory === 'foliage'
+          ? 'FOL'
           : 'SDL'
         : initialCategory === 'caudex'
         ? 'CDX'
@@ -199,6 +201,8 @@ export const PlantModal: React.FC<PlantModalProps> = ({
         ? 'COP'
         : initialCategory === 'euphorbia'
         ? 'EUP'
+        : initialCategory === 'foliage'
+        ? 'FOL'
         : initialCategory === 'other'
         ? 'SUC'
         : 'AGV';
@@ -434,8 +438,13 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       if (!editingPlant && match.category) {
         if (managementType === 'seedling') {
           setCategory(match.category);
-          if (/^(SDL|SUC)-\d+$/i.test(id)) {
-            const targetPrefix = match.category === 'other' ? 'SUC' : 'SDL';
+          if (/^(SDL|SUC|FOL)-\d+$/i.test(id)) {
+            const targetPrefix =
+              match.category === 'other'
+                ? 'SUC'
+                : match.category === 'foliage'
+                ? 'FOL'
+                : 'SDL';
             const currentPrefix = id.split('-')[0].toUpperCase();
             if (currentPrefix !== targetPrefix) {
               handleAutoId(targetPrefix, match.category);
@@ -443,7 +452,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
           }
         } else {
           setCategory(match.category);
-          if (/^(AGV|CDX|PAC|COP|EUP|SUC)-\d+$/i.test(id) && match.prefix) {
+          if (/^(AGV|CDX|PAC|SHR|COP|EUP|FOL|SUC)-\d+$/i.test(id) && match.prefix) {
             const currentPrefix = id.split('-')[0].toUpperCase();
             if (currentPrefix !== match.prefix) {
               handleAutoId(match.prefix, match.category);
@@ -475,8 +484,13 @@ export const PlantModal: React.FC<PlantModalProps> = ({
     if (!editingPlant && targetMatch.category) {
       if (managementType === 'seedling') {
         setCategory(targetMatch.category);
-        if (/^(SDL|SUC)-\d+$/i.test(id)) {
-          const targetPrefix = targetMatch.category === 'other' ? 'SUC' : 'SDL';
+        if (/^(SDL|SUC|FOL)-\d+$/i.test(id)) {
+          const targetPrefix =
+            targetMatch.category === 'other'
+              ? 'SUC'
+              : targetMatch.category === 'foliage'
+              ? 'FOL'
+              : 'SDL';
           const currentPrefix = id.split('-')[0].toUpperCase();
           if (currentPrefix !== targetPrefix) {
             handleAutoId(targetPrefix, targetMatch.category);
@@ -484,7 +498,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
         }
       } else {
         setCategory(targetMatch.category);
-        if (/^(AGV|CDX|PAC|COP|EUP|SUC)-\d+$/i.test(id) && targetMatch.prefix) {
+        if (/^(AGV|CDX|PAC|SHR|COP|EUP|FOL|SUC)-\d+$/i.test(id) && targetMatch.prefix) {
           const currentPrefix = id.split('-')[0].toUpperCase();
           if (currentPrefix !== targetMatch.prefix) {
             handleAutoId(targetMatch.prefix, targetMatch.category);
@@ -1017,6 +1031,13 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                 </button>
                 <button
                   type="button"
+                  onClick={() => handleAutoId('SHR', 'shrub')}
+                  className="px-2 py-0.5 rounded bg-[#2b2c33] hover:bg-[#353740] hover:text-amber-400 border border-[#3b3d47] text-[11px] transition-colors cursor-pointer"
+                >
+                  SHR (灌木)
+                </button>
+                <button
+                  type="button"
                   onClick={() => handleAutoId('COP', 'cactus')}
                   className="px-2 py-0.5 rounded bg-[#2b2c33] hover:bg-[#353740] hover:text-amber-400 border border-[#3b3d47] text-[11px] transition-colors cursor-pointer"
                 >
@@ -1031,6 +1052,13 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                 </button>
                 <button
                   type="button"
+                  onClick={() => handleAutoId('FOL', 'foliage')}
+                  className="px-2 py-0.5 rounded bg-[#2b2c33] hover:bg-[#353740] hover:text-amber-400 border border-[#3b3d47] text-[11px] transition-colors cursor-pointer"
+                >
+                  FOL (観葉)
+                </button>
+                <button
+                  type="button"
                   onClick={() => handleAutoId('SUC', 'other')}
                   className="px-2 py-0.5 rounded bg-[#2b2c33] hover:bg-[#353740] hover:text-amber-400 border border-[#3b3d47] text-[11px] transition-colors cursor-pointer"
                 >
@@ -1042,7 +1070,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
               type="text"
               value={id}
               onChange={(e) => setId(e.target.value)}
-              placeholder="例: AGV-001, CDX-002, EUP-001, SUC-001"
+              placeholder="例: AGV-001, CDX-001, SHR-001, FOL-001, SUC-001"
               className="w-full px-3.5 py-2 text-sm bg-[#17181c] border border-[#30323a] rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-amber-400 font-mono"
               required
             />
@@ -1055,21 +1083,26 @@ export const PlantModal: React.FC<PlantModalProps> = ({
             </label>
             <div className="flex items-center gap-2 flex-wrap">
               {[
-                { id: 'agave', label: 'アガベ' },
-                { id: 'caudex', label: '塊根植物' },
-                { id: 'shrub', label: '灌木植物' },
-                { id: 'cactus', label: 'サボテン' },
-                { id: 'euphorbia', label: 'ユーフォルビア' },
-                { id: 'other', label: '多肉植物' },
+                { id: 'agave', label: 'アガベ', prefix: 'AGV' },
+                { id: 'caudex', label: '塊根植物', prefix: 'CDX' },
+                { id: 'shrub', label: '灌木植物', prefix: 'SHR' },
+                { id: 'cactus', label: 'サボテン', prefix: 'COP' },
+                { id: 'euphorbia', label: 'ユーフォルビア', prefix: 'EUP' },
+                { id: 'foliage', label: '観葉植物', prefix: 'FOL' },
+                { id: 'other', label: '多肉植物', prefix: 'SUC' },
               ].map((c) => (
                 <button
                   key={c.id}
                   type="button"
                   onClick={() => {
-                    if (!editingPlant && c.id === 'other' && /^(AGV|CDX|PAC|COP|EUP|SHR)-\d+$/i.test(id)) {
-                      handleAutoId('SUC', 'other');
+                    if (
+                      !editingPlant &&
+                      /^(AGV|CDX|PAC|SHR|COP|EUP|FOL|SUC)-\d+$/i.test(id) &&
+                      id.split('-')[0].toUpperCase() !== c.prefix
+                    ) {
+                      handleAutoId(c.prefix, c.id as Plant['category']);
                     } else {
-                      setCategory(c.id as any);
+                      setCategory(c.id as Plant['category']);
                     }
                   }}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${

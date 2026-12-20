@@ -148,6 +148,15 @@ export const NanoHeader: React.FC<NanoHeaderProps> = ({
       inactiveClassLight: 'bg-teal-50/80 text-teal-900 border-teal-300 hover:bg-teal-100',
     },
     {
+      id: 'foliage',
+      label: '観葉植物',
+      dotColor: 'bg-emerald-400',
+      activeClassDark: 'bg-emerald-400 text-slate-950 border-emerald-300 font-bold shadow-md shadow-emerald-950/50',
+      activeClassLight: 'bg-emerald-600 text-white border-emerald-700 font-bold shadow-sm',
+      inactiveClassDark: 'bg-[#12261b] text-emerald-300 border-emerald-800/70 hover:bg-[#193827] hover:text-emerald-200',
+      inactiveClassLight: 'bg-emerald-50/80 text-emerald-900 border-emerald-300 hover:bg-emerald-100',
+    },
+    {
       id: 'other',
       label: '多肉植物',
       dotColor: 'bg-purple-400',
