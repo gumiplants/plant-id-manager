@@ -9,6 +9,9 @@ interface NanoHeaderProps {
   onManagementTypeChange: (type: ManagementType) => void;
   activeCategory: PlantCategory;
   onSelectCategory: (cat: PlantCategory) => void;
+  selectedYear: string;
+  onSelectYear: (year: string) => void;
+  availableYears: { year: string; count: number }[];
   gridSize: GridSize;
   onGridSizeChange: (size: GridSize) => void;
   theme: Theme;
@@ -26,6 +29,9 @@ export const NanoHeader: React.FC<NanoHeaderProps> = ({
   onManagementTypeChange,
   activeCategory,
   onSelectCategory,
+  selectedYear,
+  onSelectYear,
+  availableYears,
   gridSize,
   onGridSizeChange,
   theme,
@@ -431,6 +437,73 @@ export const NanoHeader: React.FC<NanoHeaderProps> = ({
               })}
             </div>
           </div>
+
+          {/* 3段目：入手年 / 播種年 フィルタ */}
+          {availableYears.length > 0 && (
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span
+                className={`px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider select-none border ${
+                  isDark
+                    ? 'bg-indigo-400/15 text-indigo-300 border-indigo-400/30'
+                    : 'bg-indigo-100 text-indigo-900 border-indigo-300'
+                }`}
+              >
+                {managementType === 'seedling' ? '播種年' : '入手年'}
+              </span>
+              <div className="flex items-center gap-1 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => onSelectYear('all')}
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] transition-all cursor-pointer whitespace-nowrap border ${
+                    selectedYear === 'all'
+                      ? isDark
+                        ? 'bg-slate-200 text-slate-950 border-white font-bold shadow-sm'
+                        : 'bg-stone-800 text-white border-stone-800 font-bold shadow-sm'
+                      : isDark
+                      ? 'bg-[#1b1c21] text-gray-300 border-[#2f313c] hover:bg-[#252731] hover:text-white'
+                      : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100 hover:text-stone-900'
+                  }`}
+                >
+                  すべて
+                </button>
+                {availableYears.map(({ year, count }) => {
+                  const isActive = selectedYear === year;
+                  const label = year === 'unknown' ? '未記録' : `${year}年`;
+                  return (
+                    <button
+                      key={year}
+                      type="button"
+                      onClick={() => onSelectYear(year)}
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] transition-all cursor-pointer whitespace-nowrap border flex items-center gap-1 ${
+                        isActive
+                          ? isDark
+                            ? 'bg-indigo-400 text-slate-950 border-indigo-300 font-bold shadow-md shadow-indigo-950/50'
+                            : 'bg-indigo-600 text-white border-indigo-700 font-bold shadow-sm'
+                          : isDark
+                          ? 'bg-[#191a28] text-indigo-300 border-indigo-800/70 hover:bg-[#23253b] hover:text-indigo-200'
+                          : 'bg-indigo-50/80 text-indigo-900 border-indigo-300 hover:bg-indigo-100'
+                      }`}
+                    >
+                      <span>{label}</span>
+                      <span
+                        className={`text-[9px] px-1 rounded-full font-mono ${
+                          isActive
+                            ? isDark
+                              ? 'bg-black/20 text-slate-950 font-bold'
+                              : 'bg-black/20 text-white font-bold'
+                            : isDark
+                            ? 'bg-indigo-950/80 text-indigo-300'
+                            : 'bg-white/80 text-indigo-800'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* 右側：カードサイズ切替 [大] [中] [小] & バックアップ */}

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { SortField, SortOrder, ViewMode, GridSize, Theme } from '../types/plant';
+import type { SortField, SortOrder, ViewMode, GridSize, Theme, ManagementType } from '../types/plant';
 import { Search, X, LayoutGrid, LayoutList, ArrowUpDown, Droplets } from 'lucide-react';
 
 interface SearchBarProps {
@@ -14,6 +14,7 @@ interface SearchBarProps {
   gridSize: GridSize;
   onGridSizeChange: (size: GridSize) => void;
   theme: Theme;
+  managementType?: ManagementType;
   totalCount: number;
   filteredCount: number;
   isBulkWaterMode?: boolean;
@@ -32,6 +33,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   gridSize,
   onGridSizeChange,
   theme,
+  managementType = 'normal',
   totalCount,
   filteredCount,
   isBulkWaterMode = false,
@@ -109,7 +111,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             }`}
           >
             <option value="id" className={isDark ? 'bg-[#1c1d22]' : 'bg-white'}>管理ID順</option>
-            <option value="acquisitionDate" className={isDark ? 'bg-[#1c1d22]' : 'bg-white'}>入手日順</option>
+            <option value="acquisitionDate" className={isDark ? 'bg-[#1c1d22]' : 'bg-white'}>
+              {managementType === 'seedling' ? '播種日順' : '入手日順'}
+            </option>
             <option value="watered" className={isDark ? 'bg-[#1c1d22]' : 'bg-white'}>水やり日順</option>
             <option value="name" className={isDark ? 'bg-[#1c1d22]' : 'bg-white'}>品種名順</option>
           </select>

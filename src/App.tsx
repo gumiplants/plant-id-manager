@@ -59,8 +59,9 @@ export const App: React.FC = () => {
     return 'dark';
   });
 
-  // カテゴリ、検索、ソート、表示モード
+  // カテゴリ、入手年/播種年、検索、ソート、表示モード
   const [activeCategory, setActiveCategory] = useState<PlantCategory>('all');
+  const [selectedYear, setSelectedYear] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortField, setSortField] = useState<SortField>('id');
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
@@ -185,6 +186,7 @@ export const App: React.FC = () => {
   // 管理区分（通常株 vs 実生苗）切替
   const handleManagementTypeChange = (newType: ManagementType) => {
     setManagementType(newType);
+    setSelectedYear('all');
     try {
       localStorage.setItem('gumi_plants_management_type', newType);
     } catch (_) {}
@@ -353,11 +355,19 @@ export const App: React.FC = () => {
     savePlantsToStorage(imported);
   };
 
-  // フィルタリング ＆ ソート
-  const filteredAndSortedPlants = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+  // 株の入手年（実生は播種年）を抽出するヘルパー
+  const getPlantYear = (plant: Plant): string => {
+    const rawDate =
+      plant.managementType === 'seedling'
+        ? plant.sowingDate || plant.acquisitionDate || ''
+        : plant.acquisitionDate || '';
+    const match = rawDate.match(/^(\d{4})/);
+    return match ? match[1] : 'unknown';
+  };
 
-    const filtered = plants.filter((plant) => {
+  // 現在の管理区分・ジャンルに一致する株（年別集計のベース）
+  const plantsByTypeAndCategory = useMemo(() => {
+    return plants.filter((plant) => {
       // 1. 管理区分（通常株 vs 実生苗）で分ける
       const plantType = plant.managementType === 'seedling' ? 'seedling' : 'normal';
       if (plantType !== managementType) {
@@ -391,7 +401,44 @@ export const App: React.FC = () => {
         }
       }
 
-      // 3. 検索クエリ
+      return true;
+    });
+  }, [plants, managementType, activeCategory]);
+
+  // 入手年 / 播種年の一覧（新しい年順、未記録は末尾）
+  const availableYears = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const plant of plantsByTypeAndCategory) {
+      const y = getPlantYear(plant);
+      counts.set(y, (counts.get(y) || 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([year, count]) => ({ year, count }))
+      .sort((a, b) => {
+        if (a.year === 'unknown') return 1;
+        if (b.year === 'unknown') return -1;
+        return b.year.localeCompare(a.year);
+      });
+  }, [plantsByTypeAndCategory]);
+
+  // ジャンル変更などで選択中の年が存在しなくなった場合は「すべて」にリセット
+  useEffect(() => {
+    if (selectedYear !== 'all' && !availableYears.some((y) => y.year === selectedYear)) {
+      setSelectedYear('all');
+    }
+  }, [availableYears, selectedYear]);
+
+  // フィルタリング ＆ ソート
+  const filteredAndSortedPlants = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+
+    const filtered = plantsByTypeAndCategory.filter((plant) => {
+      // 3. 入手年 / 播種年フィルタ
+      if (selectedYear !== 'all' && getPlantYear(plant) !== selectedYear) {
+        return false;
+      }
+
+      // 4. 検索クエリ
       if (!q) return true;
       return (
         plant.id.toLowerCase().includes(q) ||
@@ -411,8 +458,8 @@ export const App: React.FC = () => {
       } else if (sortField === 'name') {
         comparison = a.name.localeCompare(b.name, 'ja');
       } else if (sortField === 'acquisitionDate') {
-        const dateA = a.acquisitionDate || '';
-        const dateB = b.acquisitionDate || '';
+        const dateA = a.managementType === 'seedling' ? a.sowingDate || a.acquisitionDate || '' : a.acquisitionDate || '';
+        const dateB = b.managementType === 'seedling' ? b.sowingDate || b.acquisitionDate || '' : b.acquisitionDate || '';
         comparison = dateA.localeCompare(dateB);
       } else if (sortField === 'watered') {
         const dateA = a.lastWateredDate || '';
@@ -425,7 +472,7 @@ export const App: React.FC = () => {
     });
 
     return filtered;
-  }, [plants, managementType, activeCategory, searchQuery, sortField, sortOrder]);
+  }, [plantsByTypeAndCategory, selectedYear, searchQuery, sortField, sortOrder]);
 
   // 一括水やりモードの切替（ONにした時は現在表示中の全株を初期選択状態にする）
   const handleToggleBulkWaterMode = () => {
@@ -511,6 +558,9 @@ export const App: React.FC = () => {
         onManagementTypeChange={handleManagementTypeChange}
         activeCategory={activeCategory}
         onSelectCategory={setActiveCategory}
+        selectedYear={selectedYear}
+        onSelectYear={setSelectedYear}
+        availableYears={availableYears}
         gridSize={gridSize}
         onGridSizeChange={handleGridSizeChange}
         theme={theme}
@@ -539,6 +589,7 @@ export const App: React.FC = () => {
           gridSize={gridSize}
           onGridSizeChange={handleGridSizeChange}
           theme={theme}
+          managementType={managementType}
           totalCount={currentTypeTotalCount}
           filteredCount={filteredAndSortedPlants.length}
           isBulkWaterMode={isBulkWaterMode}
@@ -725,6 +776,7 @@ export const App: React.FC = () => {
               onClick={() => {
                 setSearchQuery('');
                 setActiveCategory('all');
+                setSelectedYear('all');
               }}
               className={`text-xs hover:underline pt-1 cursor-pointer ${
                 isDark ? 'text-[#fbbf24]' : 'text-emerald-700 font-semibold'
