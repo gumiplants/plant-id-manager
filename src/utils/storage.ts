@@ -3,14 +3,31 @@ import type { Plant } from '../types/plant';
 const STORAGE_KEY = 'plant_id_manager_plants_v2';
 const DRAFT_PREFIX = 'plant_form_draft_';
 
+// 端末のローカル時刻（日本時間）での日付文字列 YYYY-MM-DD
+// ※ toISOString() は世界標準時(UTC)のため、日本の0時〜9時に前日の日付になってしまう
+export function getLocalDateString(date: Date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+// 端末のローカル時刻（日本時間）での年月文字列 YYYY-MM
+export function getLocalYearMonth(date: Date = new Date()): string {
+  return getLocalDateString(date).slice(0, 7);
+}
+
 // 日付差分の計算ヘルパー（例: 水やりから何日経過したか）
+// カレンダー上の日数（ローカル時刻）で計算する
 export const getDaysSince = (dateString?: string): number => {
   if (!dateString) return 0;
-  const target = new Date(dateString);
+  const match = dateString.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return 0;
+  const target = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
   if (isNaN(target.getTime())) return 0;
   const now = new Date();
-  const diffTime = now.getTime() - target.getTime();
-  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((today.getTime() - target.getTime()) / (1000 * 60 * 60 * 24));
   return Math.max(0, diffDays);
 };
 
@@ -47,7 +64,7 @@ export const INITIAL_PLANTS: Plant[] = [
     category: 'agave',
     lineageOrNursery: '台湾 Lize Gardner産',
     acquisitionDate: '2026-05',
-    lastWateredDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 3日前
+    lastWateredDate: getLocalDateString(new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)), // 3日前
     lastRepottedDate: '2026-05',
     repottingHistory: ['2026-05'],
     soilMix: '赤玉土4 : 鹿沼土3 : 軽石2 : くん炭1',
@@ -64,7 +81,7 @@ export const INITIAL_PLANTS: Plant[] = [
     category: 'caudex',
     lineageOrNursery: 'マダガスカル現地球・発根済',
     acquisitionDate: '2026-05',
-    lastWateredDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 5日前
+    lastWateredDate: getLocalDateString(new Date(Date.now() - 5 * 24 * 60 * 60 * 1000)), // 5日前
     soilMix: '軽石5 : 赤玉土3 : 鹿沼土2 (排水重視)',
     potSize: '中川智治 作陶鉢 3.5号',
     imageUrl: 'https://images.unsplash.com/photo-1545239351-ef35f43d514b?auto=format&fit=crop&w=800&q=80',
@@ -79,7 +96,7 @@ export const INITIAL_PLANTS: Plant[] = [
     category: 'cactus',
     lineageOrNursery: '国内実生選抜株',
     acquisitionDate: '2026-05',
-    lastWateredDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 3日前
+    lastWateredDate: getLocalDateString(new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)), // 3日前
     soilMix: '硬質赤玉5 : 日向土3 : ゼオライト2',
     potSize: 'プレステラ105',
     imageUrl: 'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?auto=format&fit=crop&w=800&q=80',
@@ -94,7 +111,7 @@ export const INITIAL_PLANTS: Plant[] = [
     category: 'agave',
     lineageOrNursery: '台湾株選抜',
     acquisitionDate: '2026-06',
-    lastWateredDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    lastWateredDate: getLocalDateString(new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)),
     soilMix: '赤玉土4 : 鹿沼土3 : 軽石3',
     potSize: 'プレステラ90',
     imageUrl: 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=800&q=80',
@@ -109,7 +126,7 @@ export const INITIAL_PLANTS: Plant[] = [
     category: 'cactus',
     lineageOrNursery: '山城愛仙園 実生株',
     acquisitionDate: '2026-06',
-    lastWateredDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    lastWateredDate: getLocalDateString(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)),
     soilMix: '硬質赤玉5 : 日向土3 : ゼオライト2',
     potSize: 'プレステラ90 (黒)',
     imageUrl: 'https://images.unsplash.com/photo-1509423350716-97f9360b4e09?auto=format&fit=crop&w=800&q=80',
@@ -124,7 +141,7 @@ export const INITIAL_PLANTS: Plant[] = [
     category: 'caudex',
     lineageOrNursery: '実生5年目株',
     acquisitionDate: '2026-07',
-    lastWateredDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    lastWateredDate: getLocalDateString(new Date(Date.now() - 1 * 24 * 60 * 60 * 1000)),
     soilMix: '赤玉土3 : 軽石5 : 鹿沼土2',
     potSize: '2.5号浅型信楽焼鉢',
     imageUrl: 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=800&q=80',
@@ -145,7 +162,7 @@ export const INITIAL_PLANTS: Plant[] = [
     sowingDate: '2026-03',
     seedCount: 20,
     germinationCount: 16,
-    lastWateredDate: new Date().toISOString().split('T')[0], // 今日水やり
+    lastWateredDate: getLocalDateString(), // 今日水やり
     soilMix: '種まき専用微粒子土 : バーミキュライト (殺菌処理済)',
     potSize: '実生連結トレイ 24穴',
     imageUrl: 'https://images.unsplash.com/photo-1545239351-ef35f43d514b?auto=format&fit=crop&w=800&q=80',
@@ -164,7 +181,7 @@ export const INITIAL_PLANTS: Plant[] = [
     sowingDate: '2026-04',
     seedCount: 10,
     germinationCount: 8,
-    lastWateredDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    lastWateredDate: getLocalDateString(new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)),
     soilMix: '赤玉土微粒8 : 鹿沼土微粒2 (熱湯消毒)',
     potSize: 'プレステラ90',
     imageUrl: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=80',
@@ -189,7 +206,7 @@ export const loadPlantsFromStorage = (): Plant[] => {
               ...p,
               managementType: p.managementType || (p.id.startsWith('SDL') || p.name.includes('実生') ? 'seedling' : 'normal'),
               category: p.category || (p.name.includes('アガベ') || p.id.startsWith('AGV') ? 'agave' : p.name.includes('パキポ') || p.id.startsWith('CDX') || p.id.startsWith('PAC') ? 'caudex' : 'cactus'),
-              lastWateredDate: p.lastWateredDate || new Date().toISOString().split('T')[0],
+              lastWateredDate: p.lastWateredDate || getLocalDateString(),
               imageUrl: p.imageUrl || INITIAL_PLANTS[0].imageUrl,
             }));
             localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
@@ -202,13 +219,12 @@ export const loadPlantsFromStorage = (): Plant[] => {
       return INITIAL_PLANTS;
     }
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
+    if (Array.isArray(parsed)) {
       // 既存データの managementType が未指定なら normal に補完、また全品種の品種名から "" を自動除去
-      let hasSeedlings = false;
+      // ※ ユーザーが全株・全実生を削除した場合でもサンプルデータは復活させない
       let hasCleanedQuotes = false;
       const normalized = parsed.map((p: any) => {
         const type = p.managementType === 'seedling' || p.id.startsWith('SDL') ? 'seedling' : 'normal';
-        if (type === 'seedling') hasSeedlings = true;
         const cleanedName = typeof p.name === 'string'
           ? p.name.replace(/["“”″＂]/g, '').replace(/\s{2,}/g, ' ').trim()
           : p.name;
@@ -219,14 +235,6 @@ export const loadPlantsFromStorage = (): Plant[] => {
           managementType: type,
         };
       });
-
-      // 実生株がまだ1件もない場合はユーザーがすぐに試せるように初期実生サンプルを付加
-      if (!hasSeedlings) {
-        const seedlingSamples = INITIAL_PLANTS.filter((p) => p.managementType === 'seedling');
-        const merged = [...normalized, ...seedlingSamples];
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-        return merged;
-      }
 
       if (hasCleanedQuotes) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
@@ -267,6 +275,68 @@ export const generateNextId = (prefix: string, plants: Plant[]): string => {
   const nextNum = maxNum + 1;
   const padded = String(nextNum).padStart(3, '0');
   return `${cleanPrefix}-${padded}`;
+};
+
+export interface SucculentIdChange {
+  oldId: string;
+  newId: string;
+  displayName: string;
+}
+
+/**
+ * 既存の多肉植物（category === 'other'）のうち、管理IDが SUC- になっていない株を
+ * SUC-001〜 の連番へ安全に振り直すプランを生成する
+ */
+export const planSucculentIdRenumber = (
+  plants: Plant[]
+): { updatedPlants: Plant[]; changes: SucculentIdChange[] } => {
+  // 既存の SUC- 番号の最大値を取得
+  let maxSucNum = 0;
+  for (const plant of plants) {
+    const match = plant.id.match(/^SUC-(\d+)$/i);
+    if (match) {
+      const num = parseInt(match[1], 10);
+      if (!isNaN(num) && num > maxSucNum) {
+        maxSucNum = num;
+      }
+    }
+  }
+
+  const changes: SucculentIdChange[] = [];
+  const nowIso = new Date().toISOString();
+
+  // 登録順（古い順）に連番を振るために対象IDのマップを先に決定
+  const targetIndices = plants
+    .map((p, idx) => ({ p, idx }))
+    .filter(({ p }) => p.category === 'other' && !/^SUC-\d+$/i.test(p.id));
+
+  if (targetIndices.length === 0) {
+    return { updatedPlants: plants, changes: [] };
+  }
+
+  const newIdByIndex = new Map<number, string>();
+  for (const { p, idx } of targetIndices) {
+    maxSucNum += 1;
+    const newId = `SUC-${String(maxSucNum).padStart(3, '0')}`;
+    newIdByIndex.set(idx, newId);
+    changes.push({
+      oldId: p.id,
+      newId,
+      displayName: p.japaneseName || p.name,
+    });
+  }
+
+  const updatedPlants = plants.map((plant, idx) => {
+    const newId = newIdByIndex.get(idx);
+    if (!newId) return plant;
+    return {
+      ...plant,
+      id: newId,
+      updatedAt: nowIso,
+    };
+  });
+
+  return { updatedPlants, changes };
 };
 
 export interface PlantDraft {

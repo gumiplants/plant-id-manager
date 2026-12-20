@@ -10,6 +10,8 @@ import {
   loadFooterText,
   saveFooterText,
   generateNextId,
+  getLocalDateString,
+  getLocalYearMonth,
 } from './utils/storage';
 import { NanoHeader } from './components/NanoHeader';
 import { SearchBar } from './components/SearchBar';
@@ -86,7 +88,7 @@ export const App: React.FC = () => {
   // 一括水やりモード管理
   const [isBulkWaterMode, setIsBulkWaterMode] = useState(false);
   const [selectedPlantIds, setSelectedPlantIds] = useState<string[]>([]);
-  const [bulkWaterDate, setBulkWaterDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [bulkWaterDate, setBulkWaterDate] = useState<string>(() => getLocalDateString());
 
   // 自動バックアップ・操作通知ステート
   const [autoBackupNotice, setAutoBackupNotice] = useState<string | null>(null);
@@ -227,7 +229,7 @@ export const App: React.FC = () => {
   const handleDuplicatePlant = (sourcePlant: Plant) => {
     let prefix = 'PLT';
     if (sourcePlant.managementType === 'seedling') {
-      prefix = 'SDL';
+      prefix = sourcePlant.category === 'other' ? 'SUC' : 'SDL';
     } else {
       switch (sourcePlant.category) {
         case 'agave':
@@ -245,6 +247,9 @@ export const App: React.FC = () => {
         case 'euphorbia':
           prefix = 'EUP';
           break;
+        case 'other':
+          prefix = 'SUC';
+          break;
         default:
           prefix = 'PLT';
           break;
@@ -252,7 +257,7 @@ export const App: React.FC = () => {
     }
 
     const nextId = generateNextId(prefix, plants);
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateString();
     const now = new Date().toISOString();
 
     const duplicatedPlant: Plant = {
@@ -273,7 +278,7 @@ export const App: React.FC = () => {
 
   // 「水やり完了」ボタンのアクション
   const handleWaterPlant = (targetPlant: Plant) => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateString();
     const now = new Date().toISOString();
 
     setPlants((prev) =>
@@ -295,7 +300,7 @@ export const App: React.FC = () => {
 
   // 「植え替え完了」ボタンのアクション
   const handleRepotPlant = (targetPlant: Plant) => {
-    const thisMonth = new Date().toISOString().slice(0, 7);
+    const thisMonth = getLocalYearMonth();
     const now = new Date().toISOString();
 
     const existingHistory = (
@@ -422,7 +427,7 @@ export const App: React.FC = () => {
       const next = !prev;
       if (next) {
         setSelectedPlantIds(filteredAndSortedPlants.map((p) => p.id));
-        setBulkWaterDate(new Date().toISOString().split('T')[0]);
+        setBulkWaterDate(getLocalDateString());
       } else {
         setSelectedPlantIds([]);
       }
@@ -596,7 +601,7 @@ export const App: React.FC = () => {
                 <button
                   type="button"
                   disabled={selectedPlantIds.length === 0}
-                  onClick={() => handleExecuteBulkWater(new Date().toISOString().split('T')[0])}
+                  onClick={() => handleExecuteBulkWater(getLocalDateString())}
                   className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#4ade80] hover:bg-[#22c55e] text-black shadow-md transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Droplets className="w-4 h-4 fill-current" />
@@ -842,11 +847,12 @@ export const App: React.FC = () => {
         onConfirm={handleConfirmDelete}
       />
 
-      {/* 設定モーダル（名称編集・アイコン・フッター文言・テーマ切替・CSV出力） */}
+      {/* 設定モーダル（名称編集・アイコン・フッター文言・テーマ切替・CSV出力・ID振り直し） */}
       <SettingsModal
         isOpen={isSettingsModalOpen}
         onClose={() => setIsSettingsModalOpen(false)}
         plants={plants}
+        onUpdatePlants={(updated) => setPlants(updated)}
         brandName={brandName}
         onUpdateBrandName={handleUpdateBrandName}
         brandIcon={brandIcon}

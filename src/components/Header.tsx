@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import type { Plant } from '../types/plant';
+import { getLocalDateString } from '../utils/storage';
 import { Sprout, Plus, Download, Upload, RotateCcw, Save, CheckCircle2 } from 'lucide-react';
 
 interface HeaderProps {
@@ -33,7 +34,7 @@ export const Header: React.FC<HeaderProps> = ({
   const handleExportJson = () => {
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(plants, null, 2));
     const downloadAnchor = document.createElement('a');
-    const dateStr = new Date().toISOString().split('T')[0];
+    const dateStr = getLocalDateString();
     downloadAnchor.setAttribute('href', dataStr);
     downloadAnchor.setAttribute('download', `plant-data-backup-${dateStr}.json`);
     document.body.appendChild(downloadAnchor);

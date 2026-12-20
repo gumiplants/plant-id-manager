@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import type { Plant, PlantCategory, GridSize, Theme, ManagementType } from '../types/plant';
+import { getLocalDateString } from '../utils/storage';
 import { Plus, Download, Upload, Save, CheckCircle2, Sprout, Trees, Settings } from 'lucide-react';
 
 interface NanoHeaderProps {
@@ -52,7 +53,7 @@ export const NanoHeader: React.FC<NanoHeaderProps> = ({
   const handleExportJson = () => {
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(plants, null, 2));
     const downloadAnchor = document.createElement('a');
-    const dateStr = new Date().toISOString().split('T')[0];
+    const dateStr = getLocalDateString();
     const safeName = (brandName || 'botanical-plants').toLowerCase().replace(/[^a-z0-9_-]/gi, '_');
     downloadAnchor.setAttribute('href', dataStr);
     downloadAnchor.setAttribute('download', `${safeName}-backup-${dateStr}.json`);

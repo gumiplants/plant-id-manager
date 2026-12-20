@@ -6,6 +6,8 @@ import {
   DEFAULT_FOOTER_TEXT,
   PRESET_ICONS,
   processIconImage,
+  getLocalDateString,
+  planSucculentIdRenumber,
 } from '../utils/storage';
 import {
   X,
@@ -22,6 +24,7 @@ import {
   FileSpreadsheet,
   Download,
   Clock,
+  Tag,
 } from 'lucide-react';
 import {
   isAutoBackupEnabled,
@@ -34,6 +37,7 @@ interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   plants: Plant[];
+  onUpdatePlants?: (updatedPlants: Plant[]) => void;
   brandName: string;
   onUpdateBrandName: (name: string) => void;
   brandIcon: string;
@@ -48,6 +52,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   onClose,
   plants,
+  onUpdatePlants,
   brandName,
   onUpdateBrandName,
   brandIcon,
@@ -160,6 +165,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     showSaveSuccess('初期の名称とアイコンに戻しました');
   };
 
+  // 既存の多肉植物（AGV- 等）を SUC- へ一括振り直し
+  const succulentRenumberPlan = planSucculentIdRenumber(plants);
+  const handleRenumberSucculentIds = () => {
+    if (!onUpdatePlants || succulentRenumberPlan.changes.length === 0) return;
+    const preview = succulentRenumberPlan.changes
+      .slice(0, 5)
+      .map((c) => `・${c.displayName}: ${c.oldId} → ${c.newId}`)
+      .join('\n');
+    const moreText =
+      succulentRenumberPlan.changes.length > 5
+        ? `\n...ほか ${succulentRenumberPlan.changes.length - 5} 株`
+        : '';
+    if (
+      !window.confirm(
+        `多肉植物 ${succulentRenumberPlan.changes.length} 株の管理IDを SUC- 形式へ一括変更します。\n\n${preview}${moreText}\n\nよろしいですか？`
+      )
+    ) {
+      return;
+    }
+    onUpdatePlants(succulentRenumberPlan.updatedPlants);
+    showSaveSuccess(`${succulentRenumberPlan.changes.length} 株の多肉植物IDを SUC- に統一しました`);
+  };
+
   // CSVファイル出力処理（日本語Excel対応 UTF-8 BOM付き）
   const handleExportCsv = () => {
     if (!plants || plants.length === 0) {
@@ -243,7 +271,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const downloadAnchor = document.createElement('a');
-    const dateStr = new Date().toISOString().split('T')[0];
+    const dateStr = getLocalDateString();
     const safeBrand = (brandName || 'plants').replace(/[^a-zA-Z0-9_\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF-]/g, '_');
     downloadAnchor.setAttribute('href', url);
     downloadAnchor.setAttribute('download', `${safeBrand}_plants_${dateStr}.csv`);
@@ -782,6 +810,64 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </button>
             </div>
           </div>
+
+          {/* 設定項目6：多肉植物の管理ID一括振り直し（AGV- 等 → SUC-） */}
+          {onUpdatePlants && (
+            <div className={`pt-5 border-t ${isDark ? 'border-[#262832]' : 'border-stone-200'}`}>
+              <label className="text-xs font-bold uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <Tag className="w-3.5 h-3.5 text-purple-400" />
+                <span>多肉植物の管理ID一括振り直し</span>
+              </label>
+
+              <p className={`text-xs mb-3 ${isDark ? 'text-gray-400' : 'text-stone-500'}`}>
+                以前登録した多肉植物で管理IDが <code className="font-mono">AGV-</code> などのままになっている株を、まとめて <code className="font-mono">SUC-001</code>〜 の連番へ振り直します。
+              </p>
+
+              <div
+                className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                  isDark ? 'bg-[#151619] border-[#282a34]' : 'bg-[#f7faf7] border-stone-200'
+                }`}
+              >
+                <div className="space-y-1 min-w-0">
+                  {succulentRenumberPlan.changes.length > 0 ? (
+                    <>
+                      <span className={`text-xs font-bold block ${isDark ? 'text-purple-300' : 'text-purple-800'}`}>
+                        対象：{succulentRenumberPlan.changes.length} 株が振り直し可能です
+                      </span>
+                      <div className={`text-[10px] space-y-0.5 font-mono ${isDark ? 'text-gray-400' : 'text-stone-500'}`}>
+                        {succulentRenumberPlan.changes.slice(0, 3).map((c) => (
+                          <div key={c.oldId} className="truncate">
+                            {c.oldId} → {c.newId} ({c.displayName})
+                          </div>
+                        ))}
+                        {succulentRenumberPlan.changes.length > 3 && (
+                          <div>…ほか {succulentRenumberPlan.changes.length - 3} 株</div>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <span className={`text-xs font-medium block ${isDark ? 'text-gray-400' : 'text-stone-600'}`}>
+                      振り直し対象の多肉植物はありません（すべて SUC- 形式です）
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleRenumberSucculentIds}
+                  disabled={succulentRenumberPlan.changes.length === 0}
+                  className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 flex-shrink-0 ${
+                    succulentRenumberPlan.changes.length > 0
+                      ? 'bg-purple-600 hover:bg-purple-500 text-white cursor-pointer'
+                      : 'bg-gray-700/40 text-gray-500 cursor-not-allowed'
+                  }`}
+                >
+                  <Tag className="w-4 h-4" />
+                  <span>SUC- に一括変更</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* モーダルフッター */}

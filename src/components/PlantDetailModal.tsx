@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Plant } from '../types/plant';
-import { getDaysSince, getMonthsSince, formatYearMonth } from '../utils/storage';
+import { getDaysSince, getMonthsSince, formatYearMonth, getLocalYearMonth } from '../utils/storage';
 import { X, Calendar, Edit3, Trash2, Sprout, Clock, Droplet, Copy } from 'lucide-react';
 
 interface PlantDetailModalProps {
@@ -32,7 +32,7 @@ export const PlantDetailModal: React.FC<PlantDetailModalProps> = ({
   const hasWateredToday = daysSinceWatered === 0 && !!plant.lastWateredDate;
 
   const monthsSinceRepotted = getMonthsSince(plant.lastRepottedDate);
-  const thisMonth = new Date().toISOString().slice(0, 7);
+  const thisMonth = getLocalYearMonth();
   const hasRepottedThisMonth = !!plant.lastRepottedDate && plant.lastRepottedDate.slice(0, 7) === thisMonth;
 
   return (

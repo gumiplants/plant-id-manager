@@ -7,6 +7,8 @@ import {
   clearFormDraft,
   getStoredLineages,
   saveStoredLineage,
+  getLocalDateString,
+  getLocalYearMonth,
 } from '../utils/storage';
 import { lookupScientificName, formatScientificName } from '../utils/plantDictionary';
 import type { PlantNameMaster } from '../utils/plantDictionary';
@@ -89,7 +91,13 @@ export const PlantModal: React.FC<PlantModalProps> = ({
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const draftKey = editingPlant ? `edit_${editingPlant.id}` : 'new';
+  // 通常株(new_normal)と実生(new_seedling)、編集(edit_ID)、複製(duplicate_ID)で下書きキーを完全分離
+  const draftKey = editingPlant
+    ? isDuplicate
+      ? `duplicate_${editingPlant.id}`
+      : `edit_${editingPlant.id}`
+    : `new_${defaultManagementType}`;
+  const activeDraftKey = editingPlant ? draftKey : `new_${managementType}`;
   const autoSaveTimerRef = useRef<number | null>(null);
   const manualNoticeTimerRef = useRef<number | null>(null);
 
@@ -170,7 +178,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       setManualSavedNotice(null);
       setError(null);
     } else {
-      const today = new Date().toISOString().split('T')[0];
+      const today = getLocalDateString();
       const thisMonth = today.slice(0, 7);
       const isSeedlingMode = defaultManagementType === 'seedling';
       const initialCategory: Plant['category'] =
@@ -223,7 +231,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
   // 手動「保存」・下書き保存ハンドラー
   const handleSaveDraft = useCallback(
     (isManual = true) => {
-      saveFormDraft(draftKey, {
+      saveFormDraft(activeDraftKey, {
         id,
         name: formatScientificName(name),
         japaneseName,
@@ -263,7 +271,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
         setAutoSavedAt(timeStr);
       }
     },
-    [draftKey, id, name, japaneseName, category, managementType, lineageOrNursery, acquisitionDate, lastWateredDate, lastRepottedDate, repottingHistory, imageUrl, notes, seedCount, germinationCount, pupCount]
+    [activeDraftKey, id, name, japaneseName, category, managementType, lineageOrNursery, acquisitionDate, lastWateredDate, lastRepottedDate, repottingHistory, imageUrl, notes, seedCount, germinationCount, pupCount]
   );
 
   // 植え替え履歴への追加ハンドラー
@@ -335,6 +343,9 @@ export const PlantModal: React.FC<PlantModalProps> = ({
   // 下書き破棄ボタン
   const handleDiscardDraft = () => {
     clearFormDraft(draftKey);
+    if (activeDraftKey !== draftKey) {
+      clearFormDraft(activeDraftKey);
+    }
     setHasRestoredDraft(false);
     setDraftSavedAt(null);
     setAutoSavedAt(null);
@@ -367,7 +378,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
       setSeedCount(editingPlant.seedCount !== undefined ? String(editingPlant.seedCount) : '');
       setGerminationCount(editingPlant.germinationCount !== undefined ? String(editingPlant.germinationCount) : '');
     } else {
-      const today = new Date().toISOString().split('T')[0];
+      const today = getLocalDateString();
       const thisMonth = today.slice(0, 7);
       const isSeedlingMode = managementType === 'seedling';
       const autoId = generateNextId(isSeedlingMode ? 'SDL' : 'AGV', allPlants);
@@ -509,6 +520,9 @@ export const PlantModal: React.FC<PlantModalProps> = ({
     }
 
     clearFormDraft(draftKey);
+    if (activeDraftKey !== draftKey) {
+      clearFormDraft(activeDraftKey);
+    }
 
     const parsedSeedCount = seedCount ? parseInt(seedCount, 10) : undefined;
     const parsedGerminationCount = germinationCount ? parseInt(germinationCount, 10) : undefined;
@@ -838,7 +852,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                     </label>
                     <button
                       type="button"
-                      onClick={() => setAcquisitionDate(new Date().toISOString().slice(0, 7))}
+                      onClick={() => setAcquisitionDate(getLocalYearMonth())}
                       className="text-[10px] text-[#4ade80] hover:underline cursor-pointer"
                     >
                       今月にする
@@ -859,7 +873,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                     </label>
                     <button
                       type="button"
-                      onClick={() => setLastWateredDate(new Date().toISOString().split('T')[0])}
+                      onClick={() => setLastWateredDate(getLocalDateString())}
                       className="text-[10px] text-[#4ade80] hover:underline cursor-pointer"
                     >
                       今日にする
@@ -1143,7 +1157,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                 </label>
                 <button
                   type="button"
-                  onClick={() => setAcquisitionDate(new Date().toISOString().slice(0, 7))}
+                  onClick={() => setAcquisitionDate(getLocalYearMonth())}
                   className="text-[10px] text-amber-400 hover:underline cursor-pointer"
                 >
                   今月にする
@@ -1163,7 +1177,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                 </label>
                 <button
                   type="button"
-                  onClick={() => setLastWateredDate(new Date().toISOString().split('T')[0])}
+                  onClick={() => setLastWateredDate(getLocalDateString())}
                   className="text-[10px] text-emerald-400 hover:underline cursor-pointer"
                 >
                   今日にする
@@ -1184,7 +1198,7 @@ export const PlantModal: React.FC<PlantModalProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    const thisMonth = new Date().toISOString().slice(0, 7);
+                    const thisMonth = getLocalYearMonth();
                     setLastRepottedDate(thisMonth);
                     handleAddRepotDate(thisMonth);
                   }}
